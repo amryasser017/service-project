@@ -1,0 +1,154 @@
+# SkillBridge: the whole system in containers.
+#   cp .env.example .env   (set JWT_SECRET, INTERNAL_TOKEN, optionally ANTHROPIC_API_KEY)
+#   docker compose up --build
+#   npm run seed            (optional demo data, from the host)
+# Only the gateway (4000) and the web app (3000) are published. Services talk on the private network.
+name: skillbridge
+
+x-service: &service
+  restart: unless-stopped
+  depends_on: [mongo, redis]
+  environment: &env
+    MONGODB_URI: mongodb://mongo:27017
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    INTERNAL_TOKEN: ${INTERNAL_TOKEN:?set INTERNAL_TOKEN in .env}
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  auth-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/auth-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: auth_db
+      PORT: "4101"
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-admin@skillbridge.dev}
+
+  profile-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/profile-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: profile_db
+      TCP_PORT: "4102"
+
+  exchange-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/exchange-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: exchange_db
+      TCP_PORT: "4103"
+      PROFILE_SERVICE_HOST: profile-service
+      WALLET_SERVICE_HOST: wallet-service
+
+  wallet-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/wallet-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: wallet_db
+      TCP_PORT: "4104"
+
+  knowledge-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/knowledge-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: knowledge_db
+      PORT: "4105"
+
+  mentorship-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/mentorship-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: mentorship_db
+      TCP_PORT: "4106"
+      PROFILE_SERVICE_HOST: profile-service
+
+  community-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/community-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: community_db
+      TCP_PORT: "4107"
+
+  messaging-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/messaging-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: messaging_db
+      TCP_PORT: "4108"
+
+  notification-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/notification-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: notification_db
+      TCP_PORT: "4109"
+
+  ai-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/ai-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: ai_db
+      PORT: "4110"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
+      AI_BUDGET_USD: ${AI_BUDGET_USD:-1.8}
+
+  media-service:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/services/media-service } }
+    environment:
+      <<: *env
+      MONGODB_DB_NAME: media_db
+      PORT: "4111"
+      UPLOAD_DIR: /data/uploads
+    volumes: [media-data:/data/uploads]
+    user: root
+
+  api-gateway:
+    <<: *service
+    build: { context: ., dockerfile: infra/service.Dockerfile, args: { APP: apps/api-gateway } }
+    depends_on: [redis, auth-service, profile-service, exchange-service, wallet-service, knowledge-service, mentorship-service, community-service, messaging-service, notification-service, ai-service, media-service]
+    ports: ["4000:4000"]
+    environment:
+      <<: *env
+      PORT: "4000"
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      AUTH_SERVICE_URL: http://auth-service:4101
+      KNOWLEDGE_SERVICE_URL: http://knowledge-service:4105
+      AI_SERVICE_URL: http://ai-service:4110
+      MEDIA_SERVICE_URL: http://media-service:4111
+      PROFILE_SERVICE_HOST: profile-service
+      EXCHANGE_SERVICE_HOST: exchange-service
+      WALLET_SERVICE_HOST: wallet-service
+      MENTORSHIP_SERVICE_HOST: mentorship-service
+      COMMUNITY_SERVICE_HOST: community-service
+      MESSAGING_SERVICE_HOST: messaging-service
+      NOTIFICATION_SERVICE_HOST: notification-service
+  client:
+    restart: unless-stopped
+    build: { context: ., dockerfile: infra/client.Dockerfile, args: { NEXT_PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:4000}" } }
+    depends_on: [api-gateway]
+    ports: ["3000:3000"]
+
+volumes:
+  mongo-data:
+  media-data:
