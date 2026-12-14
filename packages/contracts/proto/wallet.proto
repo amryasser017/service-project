@@ -1,0 +1,19 @@
+// gRPC contract for the read-only balance lookup of wallet-service.
+// wallet-service serves it on port 5104; the API Gateway calls it for the navbar balance.
+syntax = "proto3";
+
+package wallet;
+
+service WalletService {
+  rpc GetBalance (BalanceRequest) returns (Balance);
+}
+
+message BalanceRequest { string userId = 1; }
+
+message Balance {
+  string userId = 1;
+  int32 balance = 2;
+  int32 held = 3;
+  int32 earned = 4;
+  int32 spent = 5;
+}

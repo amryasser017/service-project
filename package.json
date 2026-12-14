@@ -1,0 +1,28 @@
+{
+  "name": "skillbridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SkillBridge - Your Experience Is Someone Else's Future. A service-oriented skill exchange, experience legacy and mentorship platform.",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "start": "turbo start",
+    "typecheck": "turbo typecheck",
+    "seed": "node scripts/seed.mjs",
+    "test:smoke": "node scripts/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4",
+    "turbo": "^2.11.14"
+  },
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/client",
+    "apps/api-gateway",
+    "apps/services/*"
+  ]
+}
