@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="SkillBridge">
+  <rect width="48" height="48" rx="12" fill="#0F463F"/>
+  <path d="M9 35a15 15 0 0 1 30 0" fill="none" stroke="#7DD3C0" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M17 35a7 7 0 0 1 14 0" fill="none" stroke="#F0B354" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="24" cy="12.6" r="2.4" fill="#F7F6F2"/>
+</svg>

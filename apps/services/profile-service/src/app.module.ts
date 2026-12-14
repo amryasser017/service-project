@@ -14,7 +14,6 @@ import { DEFAULT_CATEGORIES } from './profile/categories.js';
         await profiles.createIndex({ 'skillsOffered.key': 1 });
         await profiles.createIndex({ 'skillsWanted.key': 1 });
         await profiles.createIndex({ 'mentor.enabled': 1 });
-        await profiles.createIndex({ name: 'text', headline: 'text', bio: 'text', 'skillsOffered.name': 'text', fields: 'text' });
         const categories = db.collection('categories');
         await categories.createIndex({ slug: 1 }, { unique: true });
         if ((await categories.countDocuments()) === 0) {

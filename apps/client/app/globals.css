@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * SkillBridge design tokens.
+ * Teal = trust, growth, knowledge. Amber = legacy, experience, warmth across generations.
+ * Warm paper background instead of cold grey: the product should feel like a library, not a dashboard.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --color-paper: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-ink: #13201f;
+  --color-ink-soft: #2c3a38;
+  --color-muted: #5b6764;
+  --color-faint: #8a938f;
+  --color-line: #e6e3da;
+  --color-line-strong: #d6d2c6;
+
+  --color-brand-50: #eef7f5;
+  --color-brand-100: #d5ede7;
+  --color-brand-200: #aadbd0;
+  --color-brand-300: #74c1b1;
+  --color-brand-400: #3fa391;
+  --color-brand-500: #1d8674;
+  --color-brand-600: #156c5f;
+  --color-brand-700: #12584e;
+  --color-brand-800: #0f463f;
+  --color-brand-900: #0b3531;
+
+  --color-legacy-50: #fdf6eb;
+  --color-legacy-100: #f9e7c9;
+  --color-legacy-200: #f3cf92;
+  --color-legacy-300: #f0b354;
+  --color-legacy-400: #e09a35;
+  --color-legacy-500: #c47f23;
+  --color-legacy-600: #a2651b;
+  --color-legacy-700: #7f4f18;
+
+  --color-danger-50: #fdf0ef;
+  --color-danger-500: #c8453b;
+  --color-danger-600: #a93a31;
+  --color-success-50: #edf7f0;
+  --color-success-600: #2b7a4b;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(19 32 31 / 0.04), 0 1px 1px rgb(19 32 31 / 0.03);
+  --shadow-raised: 0 10px 30px -12px rgb(19 32 31 / 0.18), 0 2px 6px rgb(19 32 31 / 0.05);
+  --shadow-pop: 0 24px 60px -20px rgb(19 32 31 / 0.35);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-pop: pop 0.18s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.96) translateY(4px); } to { opacity: 1; transform: none; } }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--color-brand-200); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
+  button, [role="button"], a { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  .font-display { font-family: var(--font-serif); font-optical-sizing: auto; letter-spacing: -0.015em; }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-brand-600); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-2xl); box-shadow: var(--shadow-card); }
+  .card-hover { transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+  .card-hover:hover { border-color: var(--color-line-strong); box-shadow: var(--shadow-raised); transform: translateY(-1px); }
+  .prose-sb p { margin: 0.6em 0; line-height: 1.75; color: var(--color-ink-soft); white-space: pre-line; }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+  .bg-grid {
+    background-image: linear-gradient(to right, rgb(19 32 31 / 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgb(19 32 31 / 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
