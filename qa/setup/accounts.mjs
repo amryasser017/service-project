@@ -10,11 +10,11 @@ export const QA_PASSWORD = 'QaPass2026!';
 const ADMIN = { email: 'admin@skillbridge.dev', password: process.env.SEED_PASSWORD ?? 'SkillBridge2026!' };
 
 export const ACCOUNTS = {
-  s1: { name: 'Amr QA Login', email: 'qa.s1@skillbridge.dev' },
+  s1: { name: 'Malak QA Login', email: 'qa.s1@skillbridge.dev' },
   suspended: { name: 'Suspended QA', email: 'qa.suspended@skillbridge.dev' },
   s2: { name: 'Shady QA Profile', email: 'qa.s2@skillbridge.dev' },
   s2pw: { name: 'Shady QA Password', email: 'qa.s2pw@skillbridge.dev' },
-  s3a: { name: 'Malak QA Sender', email: 'qa.s3a@skillbridge.dev' },
+  s3a: { name: 'Amr QA Sender', email: 'qa.s3a@skillbridge.dev' },
   s3b: { name: 'Nour QA Receiver', email: 'qa.s3b@skillbridge.dev' },
   s3c: { name: 'Outsider QA', email: 'qa.s3c@skillbridge.dev' },
 };
@@ -43,6 +43,8 @@ export async function setup() {
   const admin = await call('POST', '/auth/login', ADMIN);
   for (const [key, acc] of Object.entries(ACCOUNTS)) {
     const r = await ensure(acc);
+    // Keep the display name in step with this file (names can change between runs).
+    if (r?.token && r.user?.name !== acc.name) await call('PATCH', '/auth/me', { name: acc.name }, r.token);
     out.users[key] = { email: acc.email, name: acc.name, id: r?.user?.id ?? null };
   }
   // Reset profile S2 to a known baseline so profile tests are repeatable.

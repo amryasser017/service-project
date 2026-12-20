@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-09 | Owner: S1 Amr Yasser | EP (session end)
+   <description>S1-KAT-09 | Owner: S1 Malak Fathallah | EP (session end)
 Sign out from the account menu
 Data: qa.s1@skillbridge.dev / QaPass2026!
 Expected: After &#x27;Sign out&#x27; the token is removed and /profile redirects to /login</description>

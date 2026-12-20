@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-08 | Owner: S3 Malak Fathallah | BVA max-1 (3999)
+   <description>S3-KAT-08 | Owner: S3 Amr Yasser | BVA max-1 (3999)
 Message of 3999 characters (with spaces)
 Data: &#x27;ab &#x27; x 1333
 Expected: Delivered</description>

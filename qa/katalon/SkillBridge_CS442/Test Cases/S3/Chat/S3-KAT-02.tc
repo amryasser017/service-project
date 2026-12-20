@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-02 | Owner: S3 Malak Fathallah | EP valid (Unicode)
+   <description>S3-KAT-02 | Owner: S3 Amr Yasser | EP valid (Unicode)
 Arabic text and emoji
 Data: &#x27;مرحبا يا نور 👋&#x27;
 Expected: Delivered exactly as typed</description>

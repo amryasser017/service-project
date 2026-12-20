@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-12 | Owner: S3 Malak Fathallah | BVA max (140)
+   <description>S3-KAT-12 | Owner: S3 Amr Yasser | BVA max (140)
 Title of exactly 140 characters
 Data: &#x27;T&#x27; x 140
 Expected: Published</description>

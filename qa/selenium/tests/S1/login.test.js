@@ -1,4 +1,4 @@
-// S1 - Amr Yasser (242537) - Module 1: Login
+// S1 - Malak Fathallah (240307) - Module 1: Login
 // Techniques: Equivalence Partitioning (valid / invalid credential classes) and
 // Boundary Value Analysis (password length 0, 1, 128, 129).
 const { assert, BASE_URL, TIMEOUT, until, css, find, type, click, waitText, waitUrl, login, qaData, runTest } = require('../../helpers');
@@ -15,7 +15,7 @@ const ERROR = '[data-testid="form-error"]';
   await runTest('S1-SEL-01', 'Valid credentials sign the user in and open the dashboard', async driver => {
     await login(driver, S1, PW);
     await waitUrl(driver, '/dashboard');
-    await waitText(driver, 'h1', 'Amr');
+    await waitText(driver, 'h1', 'Malak');
   });
 
   // S1-SEL-02 (EP invalid class): registered email + wrong password

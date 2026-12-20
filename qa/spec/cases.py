@@ -6,9 +6,9 @@ qa/tools/check_ids.py verifies that every ID here exists in the code and vice ve
 """
 
 STUDENTS = {
-    "S1": {"name": "Amr Yasser", "id": "242537", "modules": ["Login", "Signup"]},
+    "S1": {"name": "Malak Fathallah", "id": "240307", "modules": ["Login", "Signup"]},
     "S2": {"name": "Shady Hany", "id": "245331", "modules": ["User Profile", "Search"]},
-    "S3": {"name": "Malak Fathallah", "id": "240307", "modules": ["Chat", "Content Management"]},
+    "S3": {"name": "Amr Yasser", "id": "242537", "modules": ["Chat", "Content Management"]},
 }
 TOOLS = {"KAT": "Katalon Studio", "SEL": "Selenium WebDriver (JavaScript)", "API": "Postman + Jest"}
 
@@ -33,7 +33,7 @@ def C(id, suite, tech, desc, pre, data, expected, post, groovy=None):
 
 CASES = [
 # ============================ S1  AMR  — LOGIN ============================
-C("S1-SEL-01", "Login", "EP valid", "Sign in with a registered email and the correct password", SIGNED_OUT, S1U, "Redirect to /dashboard; heading greets 'Amr'", "User signed in; token stored in localStorage (sb.token)"),
+C("S1-SEL-01", "Login", "EP valid", "Sign in with a registered email and the correct password", SIGNED_OUT, S1U, "Redirect to /dashboard; heading greets 'Malak'", "User signed in; token stored in localStorage (sb.token)"),
 C("S1-SEL-02", "Login", "EP invalid", "Sign in with a wrong password", SIGNED_OUT, "qa.s1@skillbridge.dev / WrongPass2026!", "Alert 'Incorrect email or password'; stays on /login", STAYOUT),
 C("S1-SEL-03", "Login", "EP invalid", "Sign in with an email that is not registered", SIGNED_OUT, "nobody.here@skillbridge.dev / QaPass2026!", "Same generic alert 'Incorrect email or password' (no account enumeration)", STAYOUT),
 C("S1-SEL-04", "Login", "EP invalid", "Sign in with a malformed email (no @)", SIGNED_OUT, "qa.s1.skillbridge.dev / QaPass2026!", "Alert 'email: Invalid email address'", STAYOUT),
@@ -77,7 +77,7 @@ C("S1-API-09", "Login", "EP invalid (negative)", "GET /auth/me with a tampered t
 C("S1-API-10", "Login", "EP invalid (negative)", "POST /auth/login for a suspended account", APP, "qa.suspended@skillbridge.dev", "403 'This account is suspended...'", "No token issued"),
 
 # ============================ S1  AMR  — SIGNUP ============================
-C("S1-SEL-11", "Signup", "EP valid", "Register with valid name, unique email and strong password", SIGNED_OUT, "Amr Tester / unique email / Welcome2026", "Redirect to /onboarding; token stored", "New account + empty profile + wallet with 3 credits created"),
+C("S1-SEL-11", "Signup", "EP valid", "Register with valid name, unique email and strong password", SIGNED_OUT, "Malak Tester / unique email / Welcome2026", "Redirect to /onboarding; token stored", "New account + empty profile + wallet with 3 credits created"),
 C("S1-SEL-12", "Signup", "BVA min-1 (1)", "Name of 1 character", SIGNED_OUT, "name='A'", "Alert 'Name must have at least 2 characters'", "No account created"),
 C("S1-SEL-13", "Signup", "BVA min (2)", "Name of exactly 2 characters", SIGNED_OUT, "name='Al'", "Account created; /onboarding", "New account created"),
 C("S1-SEL-14", "Signup", "BVA min-1 (7)", "Password of 7 characters", SIGNED_OUT, "abc1234", "Client-side alert 'Use at least 8 characters with letters and numbers.'; request not sent", "No account created"),
@@ -85,7 +85,7 @@ C("S1-SEL-15", "Signup", "BVA min (8)", "Password of exactly 8 characters", SIGN
 C("S1-SEL-16", "Signup", "EP invalid", "Password with letters only", SIGNED_OUT, "abcdefghij", "Alert mentions 'letters and numbers'", "No account created"),
 C("S1-SEL-17", "Signup", "EP invalid", "Password with digits only", SIGNED_OUT, "1234567890", "Alert mentions 'letters and numbers'", "No account created"),
 C("S1-SEL-18", "Signup", "EP invalid", "Email that is already registered", SIGNED_OUT, "qa.s1@skillbridge.dev", "Alert 'An account with this email already exists'", "No account created"),
-C("S1-SEL-19", "Signup", "EP invalid", "Email without domain", SIGNED_OUT, "amr.tester@", "Alert 'email: Enter a valid email address'", "No account created"),
+C("S1-SEL-19", "Signup", "EP invalid", "Email without domain", SIGNED_OUT, "malak.tester@", "Alert 'email: Enter a valid email address'", "No account created"),
 C("S1-SEL-20", "Signup", "BVA max+1 (61)", "Name of 61 characters", SIGNED_OUT, "'A' x 61", "Alert 'name: Too big: expected string to have <=60 characters'", "No account created"),
 
 C("S1-KAT-11", "Signup", "EP valid", "Register a new account", SIGNED_OUT, "Katalon Tester / unique email / Welcome2026", "Redirect to /onboarding", "New account created",
@@ -109,7 +109,7 @@ C("S1-KAT-19", "Signup", "EP invalid", "Existing email typed in another letter c
 C("S1-KAT-20", "Signup", "EP navigation", "'Sign in' link on the register page", SIGNED_OUT, "click 'Sign in'", "Navigates to /login", "None",
   "SB.open('/register')\nSB.clickText('a', 'Sign in')\nSB.expectUrl('/login')"),
 
-C("S1-API-11", "Signup", "EP valid", "POST /auth/register valid", APP, "Amr Api / unique email / Welcome2026", "201 with token and user.email", "Account created"),
+C("S1-API-11", "Signup", "EP valid", "POST /auth/register valid", APP, "Malak Api / unique email / Welcome2026", "201 with token and user.email", "Account created"),
 C("S1-API-12", "Signup", "EP invalid (negative)", "Duplicate email", APP, "qa.s1@skillbridge.dev", "409 'An account with this email already exists'", "No account created"),
 C("S1-API-13", "Signup", "BVA min-1 (negative)", "Name of 1 character", APP, "name='A'", "400 'Name must have at least 2 characters'", "No account created"),
 C("S1-API-14", "Signup", "BVA max (60)", "Name of 60 characters", APP, "'N' x 60", "201", "Account created"),

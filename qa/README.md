@@ -1,6 +1,6 @@
 # SkillBridge – CS442 Software Construction Quality (QA project)
 
-Team SkillBridge: **S1 Amr Yasser (242537)** – Login, Signup · **S2 Shady Hany (245331)** – User Profile, Search · **S3 Malak Fathallah (240307)** – Chat, Content Management.
+Team SkillBridge (Test Lead / manager: Amr Yasser): **S1 Malak Fathallah (240307)** – Login, Signup · **S2 Shady Hany (245331)** – User Profile, Search · **S3 Amr Yasser (242537)** – Chat, Content Management.
 
 | Folder | What |
 |---|---|

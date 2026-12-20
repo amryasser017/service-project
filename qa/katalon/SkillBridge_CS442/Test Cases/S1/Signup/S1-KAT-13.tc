@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-13 | Owner: S1 Amr Yasser | BVA 0
+   <description>S1-KAT-13 | Owner: S1 Malak Fathallah | BVA 0
 Empty name
 Data: name=&#x27;&#x27;
 Expected: Alert &#x27;Name must have at least 2 characters&#x27;</description>

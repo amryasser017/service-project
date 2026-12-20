@@ -18,7 +18,7 @@ async function call(method, p, body, token, extra = {}) {
   return { status: res.status, headers: res.headers, data: await res.json().catch(() => ({})) };
 }
 const now = () => Math.floor(Date.now() / 1000);
-const claims = { sub: QA.users.s1.id, role: 'user', name: 'Amr QA Login' };
+const claims = { sub: QA.users.s1.id, role: 'user', name: 'Malak QA Login' };
 
 describe('Bonus - Security', () => {
   test('SEC-01 - NoSQL operator injection in login is rejected (400, not 200)', async () => {

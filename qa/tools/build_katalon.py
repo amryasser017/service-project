@@ -20,7 +20,7 @@ if os.path.isdir(ROOT):
 
 w('SkillBridge_CS442.prj', f'''<?xml version="1.0" encoding="UTF-8"?>
 <Project>
-   <description>CS442 Software Construction Quality - SkillBridge UI tests (S1 Amr Yasser, S2 Shady Hany, S3 Malak Fathallah)</description>
+   <description>CS442 Software Construction Quality - SkillBridge UI tests (S1 Malak Fathallah, S2 Shady Hany, S3 Amr Yasser)</description>
    <name>SkillBridge_CS442</name>
    <tag></tag>
    <UUID>{uid('project')}</UUID>
@@ -132,7 +132,7 @@ Open this folder in Katalon Studio (File > Open Project > select `SkillBridge_CS
 
 1. Start SkillBridge (`npm run dev` at the repo root) and run `node qa/setup/accounts.mjs` once.
 2. Check `Profiles > default` (BASE_URL, API_URL).
-3. Run a suite from `Test Suites/` (one per student and module), e.g. `S1_Amr_Login`, with Chrome.
+3. Run a suite from `Test Suites/` (one per student and module), e.g. `S1_Malak_Login`, with Chrome.
 4. Export the report (Reports > right-click > Export as HTML/PDF) into `04_Katalon/reports/`.
 
 All locators are CSS / data-testid based and built in `Keywords/qa/SB.groovy`; every wait is explicit.

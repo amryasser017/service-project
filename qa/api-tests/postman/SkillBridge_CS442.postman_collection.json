@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "848a2f00-aa35-486d-91a1-b3e3578b44fb",
+    "_postman_id": "68828a2c-7c83-4e82-92a7-4a7ae37874b9",
     "name": "SkillBridge CS442 - API Tests",
     "description": "CS442 Software Construction Quality final project.\nOne folder per student and module. IDs match the Excel workbook and the Jest tests.\nRun: newman run SkillBridge_CS442.postman_collection.json -e SkillBridge_local.postman_environment.json --working-dir ..",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -475,7 +475,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Amr Postman\",\n  \"email\": \"pm.{{$timestamp}}{{$randomInt}}@qa.skillbridge.dev\",\n  \"password\": \"Welcome2026\"\n}",
+              "raw": "{\n  \"name\": \"Malak Postman\",\n  \"email\": \"pm.{{$timestamp}}{{$randomInt}}@qa.skillbridge.dev\",\n  \"password\": \"Welcome2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -519,7 +519,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Amr Dup\",\n  \"email\": \"{{s1_email}}\",\n  \"password\": \"Welcome2026\"\n}",
+              "raw": "{\n  \"name\": \"Malak Dup\",\n  \"email\": \"{{s1_email}}\",\n  \"password\": \"Welcome2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -694,7 +694,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Amr Postman\",\n  \"email\": \"pm.p7.{{$timestamp}}{{$randomInt}}@qa.skillbridge.dev\",\n  \"password\": \"abc1234\"\n}",
+              "raw": "{\n  \"name\": \"Malak Postman\",\n  \"email\": \"pm.p7.{{$timestamp}}{{$randomInt}}@qa.skillbridge.dev\",\n  \"password\": \"abc1234\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -738,7 +738,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Amr Postman\",\n  \"email\": \"pm.pl.{{$timestamp}}{{$randomInt}}@qa.skillbridge.dev\",\n  \"password\": \"abcdefghij\"\n}",
+              "raw": "{\n  \"name\": \"Malak Postman\",\n  \"email\": \"pm.pl.{{$timestamp}}{{$randomInt}}@qa.skillbridge.dev\",\n  \"password\": \"abcdefghij\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -790,7 +790,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Amr Postman\",\n  \"email\": \"{{email120}}\",\n  \"password\": \"Welcome2026\"\n}",
+              "raw": "{\n  \"name\": \"Malak Postman\",\n  \"email\": \"{{email120}}\",\n  \"password\": \"Welcome2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -843,7 +843,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Amr Postman\",\n  \"email\": \"{{email121}}\",\n  \"password\": \"Welcome2026\"\n}",
+              "raw": "{\n  \"name\": \"Malak Postman\",\n  \"email\": \"{{email121}}\",\n  \"password\": \"Welcome2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -15,7 +15,7 @@ from design import DESIGN
 REPO = os.path.join(HERE, '..', '..')
 EVID = os.path.join(HERE, '..', 'evidence')
 DATE = TODAY.strftime('%d %B %Y')
-TEAM_LINE = 'S1 Amr Yasser (242537), S2 Shady Hany (245331), S3 Malak Fathallah (240307)'
+TEAM_LINE = 'S1 Malak Fathallah (240307), S2 Shady Hany (245331), S3 Amr Yasser (242537)'
 
 
 # ------------------------------------------------------------------ docx helpers
@@ -184,15 +184,15 @@ def build_strategy(tpl, out):
                       [DATE, '1.1', 'Reviewed after cycle 1 and cycle 2 executions', 'Shady Hany, Malak Fathallah']])
     fill_table(t[2], [['2-Test-Plan.docx', '01_Documentation'], ['SkillBridge_CS442_Test_Cases.xlsx', '02_Test_Cases'],
                       ['Defect-Triage.xlsx + Bug_Report_DEF-00x.docx', '03_Defects'], ['SkillBridge DOCUMENTATION.md (system documentation)', 'repository /docs']])
-    fill_table(t[3], [['Project Manager / Test Lead - Amr Yasser (S1)', 'Owns the strategy and plan, schedules the cycles, integrates reports, owns Login & Signup tests'],
+    fill_table(t[3], [['Project Manager / Test Lead - Amr Yasser (S3)', 'Owns the strategy and plan, schedules the cycles, integrates reports, runs defect triage and release notes; owns Chat & Content Management tests'],
                       ['QA Engineer - Shady Hany (S2)', 'Designs and automates User Profile & Search tests; owns the status report'],
-                      ['QA Engineer - Malak Fathallah (S3)', 'Designs and automates Chat & Content Management tests; owns defect triage and release notes'],
+                      ['QA Engineer - Malak Fathallah (S1)', 'Designs and automates Login & Signup tests; owns the bug reports of her modules'],
                       ['Developers (same team)', 'Fix defects assigned in triage and deliver new builds (1.0.1)']])
     fill_table(t[4], [['1', 'Team of 3 is smaller than the 4-7 recommended; workload per person is higher', 'Each student owns exactly 2 modules; shared helpers (setup script, generators) reduce duplicated effort', 'Medium'],
                       ['2', 'Katalon Studio cannot run in the Linux CI container', 'Katalon project is generated from the same case spec as Selenium; executed on a student laptop with Katalon Studio', 'Medium'],
                       ['3', 'Login rate limiting (20/min) would block automated runs', 'Limit made configurable; QA environment uses RATE_LIMIT_AUTH_PER_MIN=300; brute-force protection still tested in the bonus suite', 'Low'],
                       ['4', 'Test data drift between runs (messages, experiences accumulate)', 'Idempotent setup/accounts.mjs resets the QA profile and creates the QA conversation before every cycle', 'Low']])
-    fill_table(t[5], [['Test Lead', 'Amr Yasser'], ['QA Engineer', 'Shady Hany'], ['QA Engineer', 'Malak Fathallah']])
+    fill_table(t[5], [['Test Lead / Project Manager', 'Amr Yasser'], ['QA Engineer', 'Malak Fathallah'], ['QA Engineer', 'Shady Hany']])
 
     k = counts()
     S = {
@@ -247,15 +247,15 @@ def build_plan(tpl, out):
         elif t.startswith('Document Owner'):
             set_text(p, 'Document Owner: \t\t\t\tTeam SkillBridge (CS442)')
         elif t.startswith('Document Author'):
-            set_text(p, 'Document Author: \t\t\t\tAmr Yasser, Shady Hany, Malak Fathallah')
+            set_text(p, 'Document Author: \t\t\t\tAmr Yasser (Test Lead), Malak Fathallah, Shady Hany')
         elif t.startswith('Document Reviewer'):
             set_text(p, 'Document Reviewer:\t\t\t\tCS442 course instructor')
     T = doc.tables
     fill_table(T[0], [['V 1.0', '13 December 2026', 'Initial version (scope, approach, design)', 'Amr Yasser'], ['V 1.1', DATE, 'Cycle 1 / cycle 2 results, defects, schedule', 'Team SkillBridge']])
-    fill_table(T[1], [['Amr Yasser', 'Test Lead / QA (S1)', '1.1', DATE], ['Shady Hany', 'QA Engineer (S2)', '1.1', DATE], ['Malak Fathallah', 'QA Engineer (S3)', '1.1', DATE]])
+    fill_table(T[1], [['Amr Yasser', 'Test Lead / Project Manager (S3)', '1.1', DATE], ['Malak Fathallah', 'QA Engineer (S1)', '1.1', DATE], ['Shady Hany', 'QA Engineer (S2)', '1.1', DATE]])
     fill_table(T[2], [['(Instructor)', 'CS442 Software Construction Quality', '1.1', '-']])
     fill_table(T[3], [['CS442 instructor', 'Reviewer'], ['Team SkillBridge', 'Authors']])
-    fill_table(T[4], [['Product Owner', 'Team SkillBridge', 'team (course LMS)', 'CS442'], ['Test Lead', 'Amr Yasser (242537)', '-', 'CS442'], ['Test Team', 'Shady Hany (245331), Malak Fathallah (240307)', '-', 'CS442'], ['Development Team', 'Team SkillBridge (SOA course project)', '-', 'CS425 / CS442']])
+    fill_table(T[4], [['Product Owner', 'Team SkillBridge', 'team (course LMS)', 'CS442'], ['Test Lead / Project Manager', 'Amr Yasser (242537)', '-', 'CS442'], ['Test Team', 'Malak Fathallah (240307), Shady Hany (245331)', '-', 'CS442'], ['Development Team', 'Team SkillBridge (SOA course project)', '-', 'CS425 / CS442']])
     fill_table(T[5], [['1. Test Strategy (1-Test-Strategy-Document.docx)', 'Amr Yasser', 'V1.1', DATE], ['2. SkillBridge system documentation (docs/DOCUMENTATION.md)', 'Team SkillBridge', 'V1.0', '14 Dec 2026'], ['3. RTM - Summary sheet of SkillBridge_CS442_Test_Cases.xlsx', 'Team SkillBridge', 'V1.1', DATE], ['4. CS442 Final Project brief', 'Instructor', '-', '-']])
     fill_table(T[6], [['SOA', 'Service-Oriented Architecture'], ['EP / BVA', 'Equivalence Partitioning / Boundary Value Analysis'], ['JWT', 'JSON Web Token (HS256) verified at the API Gateway'], ['KAT / SEL / API', 'Katalon / Selenium / Postman+Jest test case prefixes'], ['SUT', 'System Under Test (SkillBridge build 1.0.0 / 1.0.1)'], ['TCP / gRPC / Redis', 'Internal transports between the gateway and the services']])
     func = []
@@ -277,7 +277,7 @@ def build_plan(tpl, out):
     replace_section(doc, 'Document Audience', ['Course instructor, the three team members (as testers and developers).'])
     replace_section(doc, 'References', ['This document is based on and refers to the following documents:'], keep_tables=True)
     replace_section(doc, 'Definition and Acronyms', ['Terms used in this document:'], keep_tables=True)
-    replace_section(doc, 'In  Scope', ['This test activity focuses on the following:', '1. Login and Signup (S1 Amr Yasser).', '2. User Profile and Search (S2 Shady Hany).', '3. Chat and Content Management (S3 Malak Fathallah).'])
+    replace_section(doc, 'In  Scope', ['This test activity focuses on the following:', '1. Login and Signup (S1 Malak Fathallah).', '2. User Profile and Search (S2 Shady Hany).', '3. Chat and Content Management (S3 Amr Yasser).'])
     replace_section(doc, 'Functional   Scope', ['Functional areas and sub-areas in scope:'], keep_tables=True)
     replace_section(doc, 'Non Functional Scope', ['Non functional areas (bonus):'], keep_tables=True)
     replace_section(doc, 'Out of Scope', ['Not tested in this plan:'], keep_tables=True)
@@ -308,7 +308,7 @@ def build_plan(tpl, out):
     replace_section(doc, 'Host/Server Side Infrastructure', ['Web client (Next.js 16) on :3000, API Gateway (NestJS) on :4000, 11 microservices on internal ports, MongoDB 7 (database per service), Redis 7 (event broker). QA configuration: RATE_LIMIT_AUTH_PER_MIN=300 so automated logins are not throttled.'])
     replace_section(doc, 'Middleware', ['API Gateway (JWT verification, routing, rate limiting, Socket.IO), Redis pub/sub broker, TCP and gRPC transports between services.'])
     replace_section(doc, 'Test Data preparation', ['Run `node scripts/seed.mjs` once, then `node qa/setup/accounts.mjs` before each cycle. All QA accounts use the password QaPass2026!.'])
-    replace_section(doc, 'Test Schedule', [('table', ['Activity', 'Dates', 'Owner'], [['Strategy, plan, scope', '13-14 Dec 2026', 'Amr Yasser'], ['EP/BVA design + workbook', '14-16 Dec 2026', 'All'], ['Automation (Katalon, Selenium, Postman, Jest)', '16-19 Dec 2026', 'All'], ['Cycle 1 execution + triage', '20 Dec 2026', 'All'], ['Fixes (build 1.0.1) + cycle 2 regression', '20 Dec 2026', 'Developers + all'], ['Reports, release notes, packaging', '20 Dec 2026', 'All']], [7, 4, 4])])
+    replace_section(doc, 'Test Schedule', [('table', ['Activity', 'Dates', 'Owner'], [['Strategy, plan, scope', '13-14 Dec 2026', 'Amr Yasser (Test Lead)'], ['EP/BVA design + workbook', '14-16 Dec 2026', 'All'], ['Automation (Katalon, Selenium, Postman, Jest)', '16-19 Dec 2026', 'All'], ['Cycle 1 execution + triage', '20 Dec 2026', 'All'], ['Fixes (build 1.0.1) + cycle 2 regression', '20 Dec 2026', 'Developers + all'], ['Reports, release notes, packaging', '20 Dec 2026', 'All']], [7, 4, 4])])
     a = find_par(doc, 'Appendix A', 'K Heading 1')
     nxt = a._element.getnext()
     if nxt is not None and nxt.tag == qn('w:p'):

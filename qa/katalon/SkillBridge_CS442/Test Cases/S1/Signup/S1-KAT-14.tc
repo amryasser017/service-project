@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-14 | Owner: S1 Amr Yasser | BVA max (128)
+   <description>S1-KAT-14 | Owner: S1 Malak Fathallah | BVA max (128)
 Password of exactly 128 characters (letters + digits)
 Data: &#x27;a1&#x27; x 64
 Expected: Account created; /onboarding</description>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-10 | Owner: S3 Malak Fathallah | BVA min (1)
+   <description>S3-KAT-10 | Owner: S3 Amr Yasser | BVA min (1)
 Send button becomes enabled after 1 character
 Data: &#x27;a&#x27;
 Expected: Send enabled</description>

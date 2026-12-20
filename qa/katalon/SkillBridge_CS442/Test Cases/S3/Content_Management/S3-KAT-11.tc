@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-11 | Owner: S3 Malak Fathallah | EP valid (kind)
+   <description>S3-KAT-11 | Owner: S3 Amr Yasser | EP valid (kind)
 Publish as &#x27;Case study&#x27;
 Data: kind=case_study + valid fields
 Expected: Toast &#x27;Your experience is published&#x27;</description>

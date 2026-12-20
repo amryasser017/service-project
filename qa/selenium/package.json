@@ -2,7 +2,7 @@
   "name": "skillbridge-cs442-selenium",
   "version": "1.0.0",
   "private": true,
-  "description": "CS442 final project - Selenium WebDriver UI tests for SkillBridge (S1 Amr, S2 Shady, S3 Malak)",
+  "description": "CS442 final project - Selenium WebDriver UI tests for SkillBridge (S1 Malak, S2 Shady, S3 Amr)",
   "scripts": {
     "setup": "node ../setup/accounts.mjs",
     "test:s1": "node tests/S1/login.test.js && node tests/S1/signup.test.js",

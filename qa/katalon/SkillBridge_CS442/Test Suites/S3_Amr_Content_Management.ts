@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestSuiteEntity>
-   <description>S1 Amr Yasser (242537) - Login - Katalon cases</description>
-   <name>S1_Amr_Login</name>
-   <tag>S1</tag>
+   <description>S3 Amr Yasser (242537) - Content Management - Katalon cases</description>
+   <name>S3_Amr_Content_Management</name>
+   <tag>S3</tag>
    <isRerun>false</isRerun>
    <mailRecipient></mailRecipient>
    <numberOfRerun>0</numberOfRerun>
@@ -10,75 +10,75 @@
    <pageLoadTimeoutDefault>true</pageLoadTimeoutDefault>
    <rerunFailedTestCasesOnly>false</rerunFailedTestCasesOnly>
    <rerunImmediately>false</rerunImmediately>
-   <testSuiteGuid>9f0c26e3-5215-5a37-bb35-72f20ed2e750</testSuiteGuid>
+   <testSuiteGuid>a8290795-a25a-5046-ae06-4d2f80d2a87c</testSuiteGuid>
    <testCaseLink>
-      <guid>bfe2109c-debe-5b7d-b8e3-92c15b678669</guid>
+      <guid>8d90de62-a279-51ea-b9b5-ace39c4c47fe</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-01</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-11</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>07e92c1d-f8bb-5e4d-a563-8ffec1c8c8aa</guid>
+      <guid>1f06a9ab-bc68-5615-a7c8-ca183436b41f</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-02</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-12</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>f24d9534-6ad6-53e3-9c40-e8807bb960e2</guid>
+      <guid>fbac03a8-608a-5e7a-acbc-f462937eb5a7</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-03</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-13</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>07ee7282-79e4-521c-bd47-5879c50d73ed</guid>
+      <guid>6d14f3f0-be6c-5df5-a8d8-0e50f7c514c4</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-04</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-14</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>8dd6197a-7247-51cf-a339-7608f52243b8</guid>
+      <guid>58a73db9-c15b-5599-b33d-cec251654611</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-05</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-15</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>f6842adf-6068-5756-820c-4f1eeb0f01d7</guid>
+      <guid>087b6e9a-4bd9-533e-8222-bc7ec8f8b37c</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-06</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-16</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>2e9c7f59-b8d9-54a3-848f-415d12aef5ec</guid>
+      <guid>3c62872c-b730-56b6-bfef-1e9edcb95dd9</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-07</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-17</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>e4478e03-64d5-54ff-a825-5d61c58f6bc2</guid>
+      <guid>a95b1eea-3d00-5577-8720-228fd286b8ac</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-08</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-18</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>e93b2005-7ccf-557f-a37f-1bc08b04d08e</guid>
+      <guid>3cbff18f-3489-5c3f-acc9-13e4cf95e7ea</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-09</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-19</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>6a0a5399-5dc9-5615-9bb2-74a3a7998bc7</guid>
+      <guid>9e3f6c47-ed55-5b3d-b78a-1fe5266e711d</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S1/Login/S1-KAT-10</testCaseId>
+      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-20</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
 </TestSuiteEntity>

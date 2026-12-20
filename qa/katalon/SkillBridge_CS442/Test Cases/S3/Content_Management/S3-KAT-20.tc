@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-20 | Owner: S3 Malak Fathallah | EP navigation
+   <description>S3-KAT-20 | Owner: S3 Amr Yasser | EP navigation
 Cancel returns to the previous page
 Data: click &#x27;Cancel&#x27;
 Expected: Back on /experiences</description>

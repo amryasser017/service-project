@@ -127,7 +127,7 @@ def build_workbook(tpl_dir, out):
         rows = [c for c in CASES if c['owner'] == sid]
         case_sheet(ws, f"SkillBridge - {' & '.join(s['modules'])}", f"{sid} - {s['name']} ({s['id']})",
                    (f'TS-{sid}', f"{s['modules'][0]} and {s['modules'][1]} modules of SkillBridge, tested with Katalon, Selenium WebDriver and Postman/Jest using EP and BVA."), rows)
-    case_sheet(base, 'SkillBridge - all modules', 'Team SkillBridge (S1 Amr Yasser, S2 Shady Hany, S3 Malak Fathallah)',
+    case_sheet(base, 'SkillBridge - all modules', 'Team SkillBridge (S1 Malak Fathallah, S2 Shady Hany, S3 Amr Yasser)',
                ('TS-ALL', 'All 180 test cases (3 students x 2 modules x 3 tools x 10 cases).'), CASES)
     base.title = 'All_Test_Cases'
     # Summary sheet
@@ -185,7 +185,7 @@ SCENARIOS = [
 def build_scenarios(tpl_dir, out):
     wb = load_workbook(os.path.join(tpl_dir, 'Test-Scenario.xlsx')); ws = wb.active
     ws['C2'] = 'SkillBridge - Login, Signup, Profile, Search, Chat, Content Management'
-    ws['C3'] = 'Team SkillBridge: S1 Amr Yasser (242537), S2 Shady Hany (245331), S3 Malak Fathallah (240307)'
+    ws['C3'] = 'Team SkillBridge: S1 Malak Fathallah (240307), S2 Shady Hany (245331), S3 Amr Yasser (242537)'
     ws['C4'] = 'QA Engineers - CS442'; ws['C5'] = TODAY.strftime('%d %B %Y'); ws['F2'] = 'SkillBridge\nCS442 Final Project'
     pre = {'Login': SIGNED_OUT_TXT, 'Signup': SIGNED_OUT_TXT, 'User Profile': 'Signed in as the QA account of S2', 'Search': 'Seed data loaded (12 people, 17 offered skills)',
            'Chat': 'Two QA members with a direct conversation', 'Content Management': 'Signed in as qa.s3a; categories loaded'}
@@ -230,7 +230,7 @@ def counts():
 
 def cover(ws, title):
     ws['C4'] = 'CS442-SKB-2026'; ws['C5'] = 'CS442 Software Construction Quality - course instructor'
-    ws['C6'] = 'S1 Amr Yasser (242537), S2 Shady Hany (245331), S3 Malak Fathallah (240307)'
+    ws['C6'] = 'S1 Malak Fathallah (240307), S2 Shady Hany (245331), S3 Amr Yasser (242537)'
     ws['C7'] = '13 December 2026'; ws['C8'] = TODAY.strftime('%d %B %Y')
     ws['B17'] = '13-Dec-2026'; ws['E17'] = 'Team SkillBridge'; ws['H17'] = 'All'; ws['K17'] = f'Initial {title}'
     ws['B18'] = TODAY.strftime('%d-%b-%Y'); ws['E18'] = 'Team SkillBridge'; ws['H18'] = 'Results'; ws['K18'] = 'Cycle 1 + cycle 2 (retest/regression) results'

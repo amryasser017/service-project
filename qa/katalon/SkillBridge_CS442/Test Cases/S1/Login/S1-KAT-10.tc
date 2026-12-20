@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-10 | Owner: S1 Amr Yasser | EP invalid (suspended)
+   <description>S1-KAT-10 | Owner: S1 Malak Fathallah | EP invalid (suspended)
 Sign in with a suspended account
 Data: qa.suspended@skillbridge.dev / QaPass2026!
 Expected: Alert &#x27;This account is suspended. Contact the SkillBridge team.&#x27;</description>

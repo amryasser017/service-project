@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-07 | Owner: S3 Malak Fathallah | EP (protected route)
+   <description>S3-KAT-07 | Owner: S3 Amr Yasser | EP (protected route)
 Open /messages signed out
 Data: /messages
 Expected: Redirect to /login?next=%2Fmessages</description>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-03 | Owner: S3 Malak Fathallah | EP invalid (XSS)
+   <description>S3-KAT-03 | Owner: S3 Amr Yasser | EP invalid (XSS)
 HTML in a message is shown as text
 Data: &#x27;&lt;b&gt;bold&lt;/b&gt;&lt;img src=x onerror=alert(1)&gt;&#x27;
 Expected: Bubble shows the literal text; no element rendered, no alert</description>

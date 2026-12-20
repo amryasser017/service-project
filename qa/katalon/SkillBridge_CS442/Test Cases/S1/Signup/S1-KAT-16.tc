@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-16 | Owner: S1 Amr Yasser | BVA max (120)
+   <description>S1-KAT-16 | Owner: S1 Malak Fathallah | BVA max (120)
 Email of exactly 120 characters
 Data: 113-char local part + &#x27;@qa.dev&#x27;
 Expected: Account created; /onboarding</description>

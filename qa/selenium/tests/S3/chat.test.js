@@ -1,4 +1,4 @@
-// S3 - Malak Fathallah (240307) - Module 5: Chat (real-time messaging through the API Gateway's Socket.IO layer)
+// S3 - Amr Yasser (242537) - Module 5: Chat (real-time messaging through the API Gateway's Socket.IO layer)
 // EP: valid text / empty / whitespace-only / multi-line.  BVA: body length 1, 4000, 4001.
 const { assert, BASE_URL, By, Key, css, find, fill, click, loginAs, qaData, createDriver, runTest } = require('../../helpers');
 

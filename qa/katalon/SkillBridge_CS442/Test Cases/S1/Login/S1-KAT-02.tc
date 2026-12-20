@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-02 | Owner: S1 Amr Yasser | EP invalid
+   <description>S1-KAT-02 | Owner: S1 Malak Fathallah | EP invalid
 Wrong password for an existing account
 Data: ahmed@skillbridge.dev / Wrong12345
 Expected: Alert &#x27;Incorrect email or password&#x27;</description>

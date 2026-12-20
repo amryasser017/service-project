@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-19 | Owner: S1 Amr Yasser | EP invalid
+   <description>S1-KAT-19 | Owner: S1 Malak Fathallah | EP invalid
 Existing email typed in another letter case
 Data: QA.S1@SKILLBRIDGE.DEV
 Expected: Alert &#x27;An account with this email already exists&#x27;</description>

@@ -1,9 +1,9 @@
 SkillBridge - CS442 Software Construction Quality - Final Project
 ================================================================
-Team: SkillBridge
-  S1  Amr Yasser        242537   Modules: Login, Signup
+Team: SkillBridge   (Project Manager / Test Lead: Amr Yasser)
+  S1  Malak Fathallah   240307   Modules: Login, Signup
   S2  Shady Hany        245331   Modules: User Profile, Search
-  S3  Malak Fathallah   240307   Modules: Chat (real-time messaging), Content Management (experiences + media)
+  S3  Amr Yasser        242537   Modules: Chat (real-time messaging), Content Management (experiences + media)
 
 System under test: SkillBridge (our CS425 SOA project) - Next.js web client + NestJS API Gateway + 11 microservices.
 Source code: GitHub repository amryasser017/service-project (folder qa/ holds this test project).

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-20 | Owner: S1 Amr Yasser | EP navigation
+   <description>S1-KAT-20 | Owner: S1 Malak Fathallah | EP navigation
 &#x27;Sign in&#x27; link on the register page
 Data: click &#x27;Sign in&#x27;
 Expected: Navigates to /login</description>

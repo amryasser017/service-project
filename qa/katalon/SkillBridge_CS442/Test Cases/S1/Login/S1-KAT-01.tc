@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-01 | Owner: S1 Amr Yasser | EP valid
+   <description>S1-KAT-01 | Owner: S1 Malak Fathallah | EP valid
 Sign in with a seeded account
 Data: laila@skillbridge.dev / SkillBridge2026!
 Expected: Redirect to /dashboard; heading greets &#x27;Laila&#x27;</description>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-12 | Owner: S1 Amr Yasser | BVA max (60)
+   <description>S1-KAT-12 | Owner: S1 Malak Fathallah | BVA max (60)
 Name of exactly 60 characters
 Data: &#x27;K&#x27; x 60
 Expected: Account created; /onboarding</description>

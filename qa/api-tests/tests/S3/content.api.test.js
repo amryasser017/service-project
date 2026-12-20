@@ -1,4 +1,4 @@
-// S3 - Malak Fathallah (240307) - Module 6: Content management  (POST /experiences, POST /media)
+// S3 - Amr Yasser (242537) - Module 6: Content management  (POST /experiences, POST /media)
 const fs = require('fs');
 const path = require('path');
 const { QA, sendJson, upload, login, auth } = require('../../helpers');

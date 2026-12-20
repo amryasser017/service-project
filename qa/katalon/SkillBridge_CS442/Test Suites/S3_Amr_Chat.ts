@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestSuiteEntity>
-   <description>S3 Malak Fathallah (240307) - Content Management - Katalon cases</description>
-   <name>S3_Malak_Content_Management</name>
+   <description>S3 Amr Yasser (242537) - Chat - Katalon cases</description>
+   <name>S3_Amr_Chat</name>
    <tag>S3</tag>
    <isRerun>false</isRerun>
    <mailRecipient></mailRecipient>
@@ -10,75 +10,75 @@
    <pageLoadTimeoutDefault>true</pageLoadTimeoutDefault>
    <rerunFailedTestCasesOnly>false</rerunFailedTestCasesOnly>
    <rerunImmediately>false</rerunImmediately>
-   <testSuiteGuid>b776cd58-ed5e-5097-89f2-a206e05a4afd</testSuiteGuid>
+   <testSuiteGuid>47b3476b-3949-5161-a162-2178de394c18</testSuiteGuid>
    <testCaseLink>
-      <guid>122d2959-ef11-5d33-9db3-e6e2a0352e89</guid>
+      <guid>38219efb-f5ff-50c8-ab8b-1e0418e56206</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-11</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-01</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>c37b444b-bcf4-5a90-9c5e-26b1add52cf0</guid>
+      <guid>ae5ca511-7aa0-5634-8d3b-acc9f6aa576b</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-12</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-02</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>423d2019-3596-5cd3-af38-9754d82381be</guid>
+      <guid>379242d1-a49a-56a3-9512-7e41b50e339b</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-13</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-03</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>20990eb4-2543-5493-8b6b-6d9d0a2e4d8c</guid>
+      <guid>420a1599-cb69-5102-85a7-192ba040b072</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-14</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-04</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>88f11a36-a1b6-5609-a0f5-1cc44c12c2c7</guid>
+      <guid>a3b616af-0cff-5163-9787-dda2d74f64ee</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-15</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-05</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>e1cc5073-7c6e-5d91-a995-2617ab56a00c</guid>
+      <guid>36e1c7a0-9641-5db5-90c1-14cb882a5963</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-16</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-06</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>e311a1fa-470c-5a1d-afa6-6ae0bfa65bf0</guid>
+      <guid>a66a0b08-d20f-54a0-8039-d3b06e0143e9</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-17</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-07</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>4a78dfc1-83ab-5a8f-8d14-532a2f6401cc</guid>
+      <guid>67deec9d-50c4-5541-a439-d28a53afae9e</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-18</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-08</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>f83f9e29-830c-5b54-aea7-e63942c3386b</guid>
+      <guid>47a6aeb7-1b0b-5ada-9133-a3719e4ef6ce</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-19</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-09</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>a7735ec6-81e7-59ae-9029-08836d748eac</guid>
+      <guid>e883381f-d3e4-5a81-8ef4-e5fac174995d</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
-      <testCaseId>Test Cases/S3/Content_Management/S3-KAT-20</testCaseId>
+      <testCaseId>Test Cases/S3/Chat/S3-KAT-10</testCaseId>
       <usingDataBindingAtTestSuiteLevel>true</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
 </TestSuiteEntity>

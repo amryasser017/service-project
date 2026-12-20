@@ -1,4 +1,4 @@
-// S3 - Malak Fathallah (240307) - Module 6: Content management (publish an experience + media attachments)
+// S3 - Amr Yasser (242537) - Module 6: Content management (publish an experience + media attachments)
 // EP: valid/invalid field classes, allowed/blocked file types.  BVA: title 7/8, summary 19, lessons 9, tags max 10.
 const path = require('path');
 const { assert, BASE_URL, By, Select, css, find, fill, click, waitText, waitToast, waitUrl, loginAs, qaData, runTest } = require('../../helpers');

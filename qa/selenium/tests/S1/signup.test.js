@@ -1,4 +1,4 @@
-// S1 - Amr Yasser (242537) - Module 2: Signup (registration)
+// S1 - Malak Fathallah (240307) - Module 2: Signup (registration)
 // EP: valid/invalid name, email, password classes.  BVA: name 1/2/61, password 7/8 characters.
 const { assert, BASE_URL, css, find, type, click, waitText, waitUrl, unique, runTest } = require('../../helpers');
 
@@ -15,7 +15,7 @@ async function register(driver, name, email, password) {
   console.log('\n=== S1 / SIGNUP ===');
 
   await runTest('S1-SEL-11', 'Valid registration opens onboarding', async driver => {
-    await register(driver, 'Amr Tester', unique('s1.reg'), 'Welcome2026');
+    await register(driver, 'Malak Tester', unique('s1.reg'), 'Welcome2026');
     await waitUrl(driver, '/onboarding');
     assert.ok(await driver.executeScript('return !!localStorage.getItem("sb.token")'));
   });
@@ -31,33 +31,33 @@ async function register(driver, name, email, password) {
   });
 
   await runTest('S1-SEL-14', 'Password with 7 characters (min-1) is blocked on the client', async driver => {
-    await register(driver, 'Amr Tester', unique('s1.p7'), 'abc1234');
+    await register(driver, 'Malak Tester', unique('s1.p7'), 'abc1234');
     await waitText(driver, ERROR, 'Use at least 8 characters with letters and numbers.');
     assert.ok((await driver.getCurrentUrl()).includes('/register'));
   });
 
   await runTest('S1-SEL-15', 'Password with exactly 8 characters (min) is accepted', async driver => {
-    await register(driver, 'Amr Tester', unique('s1.p8'), 'abcd1234');
+    await register(driver, 'Malak Tester', unique('s1.p8'), 'abcd1234');
     await waitUrl(driver, '/onboarding');
   });
 
   await runTest('S1-SEL-16', 'Password with letters only is rejected', async driver => {
-    await register(driver, 'Amr Tester', unique('s1.pl'), 'abcdefghij');
+    await register(driver, 'Malak Tester', unique('s1.pl'), 'abcdefghij');
     await waitText(driver, ERROR, 'letters and numbers');
   });
 
   await runTest('S1-SEL-17', 'Password with digits only is rejected', async driver => {
-    await register(driver, 'Amr Tester', unique('s1.pd'), '1234567890');
+    await register(driver, 'Malak Tester', unique('s1.pd'), '1234567890');
     await waitText(driver, ERROR, 'letters and numbers');
   });
 
   await runTest('S1-SEL-18', 'Email already registered is refused', async driver => {
-    await register(driver, 'Amr Duplicate', 'qa.s1@skillbridge.dev', 'Welcome2026');
+    await register(driver, 'Malak Duplicate', 'qa.s1@skillbridge.dev', 'Welcome2026');
     await waitText(driver, ERROR, 'An account with this email already exists');
   });
 
   await runTest('S1-SEL-19', 'Email without domain is rejected', async driver => {
-    await register(driver, 'Amr Tester', 'amr.tester@', 'Welcome2026');
+    await register(driver, 'Malak Tester', 'malak.tester@', 'Welcome2026');
     await waitText(driver, ERROR, 'valid email address');
   });
 

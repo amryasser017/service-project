@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-07 | Owner: S1 Amr Yasser | BVA max+1 (129)
+   <description>S1-KAT-07 | Owner: S1 Malak Fathallah | BVA max+1 (129)
 Password of 129 characters
 Data: qa.s1@skillbridge.dev / &#x27;p&#x27; x 129
 Expected: Alert &#x27;&lt;=128 characters&#x27;</description>

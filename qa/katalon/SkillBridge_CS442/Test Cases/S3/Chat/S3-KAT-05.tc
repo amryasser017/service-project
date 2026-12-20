@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-05 | Owner: S3 Malak Fathallah | EP valid
+   <description>S3-KAT-05 | Owner: S3 Amr Yasser | EP valid
 Conversation list shows the last message preview
 Data: send &#x27;preview &lt;ts&gt;&#x27;
 Expected: List item shows &#x27;You: preview &lt;ts&gt;&#x27;</description>

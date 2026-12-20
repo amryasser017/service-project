@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Project>
-   <description>CS442 Software Construction Quality - SkillBridge UI tests (S1 Amr Yasser, S2 Shady Hany, S3 Malak Fathallah)</description>
+   <description>CS442 Software Construction Quality - SkillBridge UI tests (S1 Malak Fathallah, S2 Shady Hany, S3 Amr Yasser)</description>
    <name>SkillBridge_CS442</name>
    <tag></tag>
    <UUID>e30467e2-ba43-5edf-9678-d5bf7857fd49</UUID>

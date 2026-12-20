@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-04 | Owner: S3 Malak Fathallah | EP valid
+   <description>S3-KAT-04 | Owner: S3 Amr Yasser | EP valid
 Messages persist after reload
 Data: send &#x27;persist &lt;ts&gt;&#x27; then reload
 Expected: Message still in the thread after refresh</description>

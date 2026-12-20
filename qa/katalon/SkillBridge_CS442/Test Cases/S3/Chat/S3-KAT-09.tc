@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-09 | Owner: S3 Malak Fathallah | EP valid (ordering)
+   <description>S3-KAT-09 | Owner: S3 Amr Yasser | EP valid (ordering)
 Two quick messages keep their order
 Data: &#x27;first &lt;ts&gt;&#x27; then &#x27;second &lt;ts&gt;&#x27;
 Expected: &#x27;second&#x27; bubble is after &#x27;first&#x27;</description>

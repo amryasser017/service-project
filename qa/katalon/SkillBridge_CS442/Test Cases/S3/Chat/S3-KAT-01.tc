@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S3-KAT-01 | Owner: S3 Malak Fathallah | EP valid
+   <description>S3-KAT-01 | Owner: S3 Amr Yasser | EP valid
 Start a chat from a person&#x27;s profile
 Data: /people/&lt;s3b id&gt; -&gt; &#x27;Message&#x27;
 Expected: Opens /messages?c=&lt;conversation id&gt;</description>

@@ -1,4 +1,4 @@
-// S1 - Amr Yasser (242537) - Module 1: Login  (POST /auth/login, GET /auth/me)
+// S1 - Malak Fathallah (240307) - Module 1: Login  (POST /auth/login, GET /auth/me)
 const { QA, PASSWORD, getJson, sendJson, auth } = require('../../helpers');
 const S1 = QA.users.s1.email;
 

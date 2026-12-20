@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>S1-KAT-03 | Owner: S1 Amr Yasser | EP valid
+   <description>S1-KAT-03 | Owner: S1 Malak Fathallah | EP valid
 Email with leading/trailing spaces is trimmed
 Data: &#x27;  sara@skillbridge.dev  &#x27; / SkillBridge2026!
 Expected: Signed in; redirect to /dashboard</description>
