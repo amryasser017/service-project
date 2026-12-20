@@ -25,7 +25,7 @@ function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map(t => {
           const I = Icon[t.kind];
           return (
-            <div key={t.id} role="status" className="pointer-events-auto flex animate-pop items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm shadow-pop">
+            <div key={t.id} role="status" data-testid={`toast-${t.kind}`} className="pointer-events-auto flex animate-pop items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm shadow-pop">
               <I className={`mt-0.5 size-4 shrink-0 ${t.kind === 'error' ? 'text-danger-500' : t.kind === 'success' ? 'text-brand-500' : 'text-legacy-500'}`} aria-hidden />
               <p className="flex-1 text-ink-soft">{t.text}</p>
               <button aria-label="Dismiss" onClick={() => setToasts(x => x.filter(y => y.id !== t.id))} className="text-faint hover:text-ink"><X className="size-4" /></button>

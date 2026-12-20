@@ -122,7 +122,7 @@ function Inbox() {
   const lastMine = useMemo(() => [...(thread?.messages.items ?? [])].reverse().find(m => m.senderId === me && !m.pending), [thread, me]);
 
   return (
-    <div className="card -mx-4 -my-4 grid h-[calc(100dvh-8rem)] overflow-hidden sm:mx-0 sm:my-0 md:grid-cols-[320px_1fr]">
+    <div className="card -mx-4 -my-4 grid h-[calc(100dvh-8rem)] overflow-hidden sm:mx-0 sm:my-0 md:grid-cols-[320px_minmax(0,1fr)]">
       {/* Conversation list */}
       <div className={clsx('flex min-h-0 flex-col border-r border-line', active && 'hidden md:flex')}>
         <div className="border-b border-line px-5 py-4"><h1 className="font-display text-2xl font-medium">Messages</h1></div>
@@ -176,8 +176,8 @@ function Inbox() {
                   <div key={m.clientId ?? m.id}>
                     {newDay && <div className="my-4 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide text-faint"><span className="h-px flex-1 bg-line" />{dayLabel(m.createdAt)}<span className="h-px flex-1 bg-line" /></div>}
                     <div className={clsx('flex', mine ? 'justify-end' : 'justify-start', grouped ? 'mt-1' : 'mt-3')}>
-                      <div className={clsx('max-w-[78%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed shadow-card', mine ? 'rounded-br-md bg-brand-700 text-white' : 'rounded-bl-md bg-surface text-ink', m.pending && 'opacity-70', failed && 'bg-danger-500')}>
-                        <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                      <div data-testid="message" data-mine={mine ? 'true' : 'false'} data-pending={m.pending ? 'true' : 'false'} className={clsx('max-w-[78%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed shadow-card', mine ? 'rounded-br-md bg-brand-700 text-white' : 'rounded-bl-md bg-surface text-ink', m.pending && 'opacity-70', failed && 'bg-danger-500')}>
+                        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.body}</p>
                         <p className={clsx('mt-1 flex items-center justify-end gap-1 text-[10px]', mine ? 'text-white/65' : 'text-faint')}>
                           {failed ? 'Not sent' : clock(m.createdAt)}
                           {mine && !failed && (m.pending ? <Loader2 className="size-3 animate-spin" /> : seenAt && lastMine?.id === m.id ? <CheckCheck className="size-3.5 text-legacy-200" /> : <Check className="size-3" />)}
@@ -187,7 +187,7 @@ function Inbox() {
                   </div>
                 );
               })}
-              {typing && <div className="mt-3 flex"><div className="flex gap-1 rounded-2xl rounded-bl-md bg-surface px-4 py-3 shadow-card" aria-label={`${typing} is typing`}>{[0, 1, 2].map(i => <span key={i} className="size-1.5 animate-bounce rounded-full bg-faint" style={{ animationDelay: `${i * 0.15}s` }} />)}</div></div>}
+              {typing && <div className="mt-3 flex" data-testid="typing-indicator"><div className="flex gap-1 rounded-2xl rounded-bl-md bg-surface px-4 py-3 shadow-card" aria-label={`${typing} is typing`}>{[0, 1, 2].map(i => <span key={i} className="size-1.5 animate-bounce rounded-full bg-faint" style={{ animationDelay: `${i * 0.15}s` }} />)}</div></div>}
               <div ref={bottom} />
             </div>
             <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-surface p-3 sm:p-4">

@@ -23,10 +23,10 @@ function LoginForm() {
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      {error && <p role="alert" className="rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
+      {error && <p role="alert" data-testid="form-error" className="rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
       <Field label="Email" htmlFor="email"><Input id="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></Field>
       <Field label="Password" htmlFor="password"><Input id="password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></Field>
-      <Button type="submit" size="lg" className="w-full" loading={busy}>Sign in</Button>
+      <Button type="submit" size="lg" className="w-full" loading={busy} data-testid="login-submit">Sign in</Button>
       <p className="text-center text-sm text-muted">New to SkillBridge? <Link href="/register" className="font-medium text-brand-700 hover:underline">Create an account</Link></p>
     </form>
   );

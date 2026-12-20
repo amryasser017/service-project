@@ -24,7 +24,7 @@ export function ExperienceCard({ e, people }: { e: Experience; people?: People }
   const author = people?.[e.authorId];
   const kinds = [...new Set(e.media?.map(m => m.kind) ?? [])];
   return (
-    <article className="card card-hover group relative flex flex-col p-5">
+    <article data-testid="experience-card" className="card card-hover group relative flex flex-col p-5">
       <div className="flex items-center gap-2">
         <Badge tone={e.kind === 'case_study' ? 'legacy' : 'brand'}>{e.kind === 'case_study' ? 'Case study' : 'Experience'}</Badge>
         <span className="truncate text-xs text-muted">{e.field}{e.industry ? ` · ${e.industry}` : ''}</span>

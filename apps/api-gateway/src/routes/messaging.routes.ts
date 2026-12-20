@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
-import { MESSAGING, type Actor } from '@skillbridge/contracts';
+import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { MESSAGING, PROFILE, type Actor } from '@skillbridge/contracts';
 import { Me } from '../core/auth.js';
 import { GatewayService } from '../core/gateway.service.js';
 import { RealtimeGateway } from '../realtime/realtime.gateway.js';
@@ -19,6 +19,11 @@ export class MessagingRoutes {
   /** Open (find or create) a conversation with another member. */
   @Post()
   async open(@Me() me: Actor, @Body() b: Record<string, unknown>) {
+    // DEF-001 (CS442 QA): the other member must exist before a conversation is created.
+    if (typeof b?.userId === 'string' && b.userId !== me.id) {
+      const found = await this.gw.tcp<unknown[]>('profile', PROFILE.batch, { ids: [b.userId] });
+      if (!found.length) throw new NotFoundException('User not found');
+    }
     const conversation = await this.gw.tcp<{ participantIds: string[] }>('messaging', MESSAGING.open, b, me);
     return { conversation, people: await this.gw.people(conversation.participantIds) };
   }

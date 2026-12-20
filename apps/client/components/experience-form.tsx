@@ -54,7 +54,7 @@ export function ExperienceForm({ initial, id }: { initial?: Partial<Draft>; id?:
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="space-y-6">
-        {error && <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
+        {error && <p role="alert" data-testid="form-error" className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
         <Card className="space-y-5 p-6">
           <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Type">
             {([['experience', 'Experience', 'A story and what you learned'], ['case_study', 'Case study', 'A structured project with results']] as const).map(([v, t, s]) => (

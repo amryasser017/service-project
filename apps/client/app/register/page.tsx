@@ -35,13 +35,13 @@ export default function RegisterPage() {
         </ul>
       </>}>
       <form onSubmit={submit} className="space-y-5" noValidate>
-        {error && <p role="alert" className="rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
+        {error && <p role="alert" data-testid="form-error" className="rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
         <Field label="Full name" htmlFor="name"><Input id="name" autoComplete="name" required value={form.name} onChange={set('name')} placeholder="Sara Adel" /></Field>
         <Field label="Email" htmlFor="email"><Input id="email" type="email" autoComplete="email" required value={form.email} onChange={set('email')} placeholder="you@example.com" /></Field>
         <Field label="Password" htmlFor="password" hint="At least 8 characters, with letters and numbers." error={form.password && !pwOk ? 'Add more characters, letters and numbers' : undefined}>
           <Input id="password" type="password" autoComplete="new-password" required value={form.password} onChange={set('password')} />
         </Field>
-        <Button type="submit" size="lg" className="w-full" loading={busy}>Create account</Button>
+        <Button type="submit" size="lg" className="w-full" loading={busy} data-testid="register-submit">Create account</Button>
         <p className="text-center text-xs leading-relaxed text-faint">By joining you agree to share knowledge respectfully and to keep exchanges honest.</p>
       </form>
     </AuthLayout>

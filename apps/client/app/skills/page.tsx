@@ -48,7 +48,7 @@ function Explore() {
           <p className="mb-3 text-sm text-muted">{data.total} {data.total === 1 ? 'result' : 'results'}</p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data.items.map(({ skill, person }) => (
-              <article key={skill.id} className="card card-hover flex flex-col p-5">
+              <article key={skill.id} data-testid="skill-card" className="card card-hover flex flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div><p className="text-xs text-muted">{skill.category}</p><h3 className="mt-1 font-display text-xl font-medium leading-snug">{skill.name}</h3></div>
                   <Badge tone={kind === 'offered' ? 'brand' : 'legacy'}>{LEVEL_LABEL[kind === 'offered' ? skill.level : skill.currentLevel]}</Badge>

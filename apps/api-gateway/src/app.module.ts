@@ -1,5 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { envInt } from '@skillbridge/service-kit';
 import { JwtGuard } from './core/auth.js';
 import { ClientsCoreModule } from './core/clients.module.js';
 import { GatewayService } from './core/gateway.service.js';
@@ -28,7 +29,8 @@ import { ProfileRoutes } from './routes/profile.routes.js';
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(RequestLogger).forRoutes('*path');
-    consumer.apply(rateLimit(20, 60_000)).forRoutes('auth/login', 'auth/register');
-    consumer.apply(rateLimit(12, 60_000)).forRoutes('ai/*path');
+    // Limits are configurable per environment (a QA environment may run many logins per minute).
+    consumer.apply(rateLimit(envInt('RATE_LIMIT_AUTH_PER_MIN', 20), 60_000)).forRoutes('auth/login', 'auth/register');
+    consumer.apply(rateLimit(envInt('RATE_LIMIT_AI_PER_MIN', 12), 60_000)).forRoutes('ai/*path');
   }
 }

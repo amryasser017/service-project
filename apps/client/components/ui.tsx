@@ -117,7 +117,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 
 export function EmptyState({ icon, title, description, action }: { icon: ReactNode; title: string; description: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-surface/60 px-6 py-14 text-center">
+    <div data-testid="empty-state" className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-surface/60 px-6 py-14 text-center">
       <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">{icon}</div>
       <h3 className="font-display text-xl font-medium text-ink">{title}</h3>
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
