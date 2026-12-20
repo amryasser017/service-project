@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-18 | Owner: S3 Malak Fathallah | BVA min-1 (19)
+Challenge of 19 characters
+Data: &#x27;C&#x27; x 19
+Expected: Alert &#x27;Describe the challenge (20+ characters)&#x27;</description>
+   <name>S3-KAT-18</name>
+   <tag>S3,Content_Management,BVA min-1 (19)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>d661554c-1fd9-511d-bc70-52f860e91914</testCaseGuid>
+</TestCaseEntity>

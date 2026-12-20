@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-05 | Owner: S3 Malak Fathallah | EP valid
+Conversation list shows the last message preview
+Data: send &#x27;preview &lt;ts&gt;&#x27;
+Expected: List item shows &#x27;You: preview &lt;ts&gt;&#x27;</description>
+   <name>S3-KAT-05</name>
+   <tag>S3,Chat,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>92b930c7-2678-5191-a4c5-9a399f888ddc</testCaseGuid>
+</TestCaseEntity>

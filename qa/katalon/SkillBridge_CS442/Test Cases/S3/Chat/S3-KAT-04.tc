@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-04 | Owner: S3 Malak Fathallah | EP valid
+Messages persist after reload
+Data: send &#x27;persist &lt;ts&gt;&#x27; then reload
+Expected: Message still in the thread after refresh</description>
+   <name>S3-KAT-04</name>
+   <tag>S3,Chat,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>090b5e23-e921-55a3-b2db-7faedcb8e288</testCaseGuid>
+</TestCaseEntity>

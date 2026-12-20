@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-09 | Owner: S3 Malak Fathallah | EP valid (ordering)
+Two quick messages keep their order
+Data: &#x27;first &lt;ts&gt;&#x27; then &#x27;second &lt;ts&gt;&#x27;
+Expected: &#x27;second&#x27; bubble is after &#x27;first&#x27;</description>
+   <name>S3-KAT-09</name>
+   <tag>S3,Chat,EP valid (ordering)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>8d99e668-1adf-5463-9393-8d967b9523be</testCaseGuid>
+</TestCaseEntity>

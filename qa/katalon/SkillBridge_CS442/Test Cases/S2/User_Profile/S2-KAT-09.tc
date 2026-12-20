@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-09 | Owner: S2 Shady Hany | EP (protected route)
+Open /profile while signed out
+Data: /profile
+Expected: Redirect to /login?next=%2Fprofile</description>
+   <name>S2-KAT-09</name>
+   <tag>S2,User_Profile,EP (protected route)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>ffe83401-39a1-5ab7-b6a1-ae8250af4084</testCaseGuid>
+</TestCaseEntity>

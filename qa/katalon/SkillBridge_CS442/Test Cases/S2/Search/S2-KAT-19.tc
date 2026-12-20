@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-19 | Owner: S2 Shady Hany | EP valid (deep link)
+Open /skills?q=python directly
+Data: /skills?q=python
+Expected: Search box pre-filled with &#x27;python&#x27;; filtered results</description>
+   <name>S2-KAT-19</name>
+   <tag>S2,Search,EP valid (deep link)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>109f52ca-ea85-5bf8-94d7-10eaace21b36</testCaseGuid>
+</TestCaseEntity>

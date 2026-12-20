@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-07 | Owner: S3 Malak Fathallah | EP (protected route)
+Open /messages signed out
+Data: /messages
+Expected: Redirect to /login?next=%2Fmessages</description>
+   <name>S3-KAT-07</name>
+   <tag>S3,Chat,EP (protected route)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>fba135e2-938c-5086-907c-d5f7ac1d8e46</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-06 | Owner: S3 Malak Fathallah | EP invalid
+Unknown conversation id in the URL
+Data: /messages?c=cnv_doesnotexist
+Expected: Redirect back to /messages (no crash)</description>
+   <name>S3-KAT-06</name>
+   <tag>S3,Chat,EP invalid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>9a84da3a-5ffd-5cff-abd0-a50e6748b861</testCaseGuid>
+</TestCaseEntity>

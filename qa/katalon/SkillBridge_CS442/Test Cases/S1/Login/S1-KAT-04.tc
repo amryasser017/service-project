@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-04 | Owner: S1 Amr Yasser | EP invalid
+Email without domain
+Data: sara@ / SkillBridge2026!
+Expected: Alert containing &#x27;valid email address&#x27;</description>
+   <name>S1-KAT-04</name>
+   <tag>S1,Login,EP invalid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>29fb946f-634f-5184-a2e5-57ba66cdf4f5</testCaseGuid>
+</TestCaseEntity>

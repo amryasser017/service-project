@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-16 | Owner: S3 Malak Fathallah | BVA max (400)
+Summary of exactly 400 characters
+Data: &#x27;S&#x27; x 400
+Expected: Published</description>
+   <name>S3-KAT-16</name>
+   <tag>S3,Content_Management,BVA max (400)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4e367c48-0b8c-5ec6-9ef3-74fdb49b5e6f</testCaseGuid>
+</TestCaseEntity>

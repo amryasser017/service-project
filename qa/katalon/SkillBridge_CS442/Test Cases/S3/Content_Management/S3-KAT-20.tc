@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-20 | Owner: S3 Malak Fathallah | EP navigation
+Cancel returns to the previous page
+Data: click &#x27;Cancel&#x27;
+Expected: Back on /experiences</description>
+   <name>S3-KAT-20</name>
+   <tag>S3,Content_Management,EP navigation</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>8b48e2f7-d2ed-5f14-9c30-e53ec7c3b5d0</testCaseGuid>
+</TestCaseEntity>

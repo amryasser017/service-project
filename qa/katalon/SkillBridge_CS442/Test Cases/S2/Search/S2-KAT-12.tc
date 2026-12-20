@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-12 | Owner: S2 Shady Hany | EP valid (spaces)
+Query with surrounding spaces
+Data: q=&#x27;  python  &#x27;
+Expected: Same results as &#x27;python&#x27; (3 results)</description>
+   <name>S2-KAT-12</name>
+   <tag>S2,Search,EP valid (spaces)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>bbf670ed-e221-5c98-9f8f-83b1019352c1</testCaseGuid>
+</TestCaseEntity>

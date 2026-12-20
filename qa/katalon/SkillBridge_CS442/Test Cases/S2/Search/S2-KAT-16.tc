@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-16 | Owner: S2 Shady Hany | EP combined
+Query + level filter together
+Data: q=python, level=Beginner
+Expected: Results match both conditions or empty state</description>
+   <name>S2-KAT-16</name>
+   <tag>S2,Search,EP combined</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4bc8b32a-5983-507a-9d9b-7b2d26300405</testCaseGuid>
+</TestCaseEntity>

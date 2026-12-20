@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-06 | Owner: S2 Shady Hany | EP valid
+Change display name on Settings
+Data: name=&#x27;Shady QA Profile&#x27;
+Expected: Toast &#x27;Name updated everywhere&#x27;</description>
+   <name>S2-KAT-06</name>
+   <tag>S2,User_Profile,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>9686181f-9253-5981-a190-86556308a2ef</testCaseGuid>
+</TestCaseEntity>

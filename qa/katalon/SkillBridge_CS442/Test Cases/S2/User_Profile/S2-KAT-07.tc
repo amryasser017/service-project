@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-07 | Owner: S2 Shady Hany | BVA min-1 (new password 5)
+New password too short
+Data: current=QaPass2026! new=abc12
+Expected: Error toast &#x27;newPassword: Password must have at least 8 characters&#x27;</description>
+   <name>S2-KAT-07</name>
+   <tag>S2,User_Profile,BVA min-1 (new password 5)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>96eaaa52-2467-58fd-8b16-c475b8892362</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-06 | Owner: S1 Amr Yasser | BVA 0
+Email empty, password valid
+Data: &#x27;&#x27; / QaPass2026!
+Expected: Alert &#x27;email: Invalid email address&#x27;</description>
+   <name>S1-KAT-06</name>
+   <tag>S1,Login,BVA 0</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>38f48c4c-42ab-58a1-9d8e-589963dbe728</testCaseGuid>
+</TestCaseEntity>

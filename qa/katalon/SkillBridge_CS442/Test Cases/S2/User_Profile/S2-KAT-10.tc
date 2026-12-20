@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-10 | Owner: S2 Shady Hany | EP valid
+Remove a professional field chip and save
+Data: click &#x27;Remove Testing&#x27;
+Expected: Chip disappears; toast &#x27;Profile saved&#x27;</description>
+   <name>S2-KAT-10</name>
+   <tag>S2,User_Profile,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>75c60cc3-84c8-5ebe-a2a9-d5a9266b5da7</testCaseGuid>
+</TestCaseEntity>

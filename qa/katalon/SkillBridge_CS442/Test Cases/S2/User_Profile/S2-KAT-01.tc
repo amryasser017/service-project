@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-01 | Owner: S2 Shady Hany | EP valid
+Save a valid bio
+Data: bio=&#x27;Katalon bio text.&#x27;
+Expected: Toast &#x27;Profile saved&#x27;</description>
+   <name>S2-KAT-01</name>
+   <tag>S2,User_Profile,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>1072faf5-3227-5d9c-a216-18ed65f18f40</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-19 | Owner: S1 Amr Yasser | EP invalid
+Existing email typed in another letter case
+Data: QA.S1@SKILLBRIDGE.DEV
+Expected: Alert &#x27;An account with this email already exists&#x27;</description>
+   <name>S1-KAT-19</name>
+   <tag>S1,Signup,EP invalid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>569c95cb-e19c-5d85-bf66-05c608e32646</testCaseGuid>
+</TestCaseEntity>

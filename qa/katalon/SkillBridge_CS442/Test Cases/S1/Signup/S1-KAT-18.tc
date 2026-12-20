@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-18 | Owner: S1 Amr Yasser | EP invalid (inline)
+Weak password shows the inline hint while typing
+Data: abc
+Expected: Field hint &#x27;Add more characters, letters and numbers&#x27; is displayed</description>
+   <name>S1-KAT-18</name>
+   <tag>S1,Signup,EP invalid (inline)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0b94ba03-c8b2-5083-b9f0-3408baf82a59</testCaseGuid>
+</TestCaseEntity>

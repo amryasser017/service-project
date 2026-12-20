@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+   <description></description>
+   <name>default</name>
+   <tag></tag>
+   <defaultProfile>true</defaultProfile>
+   <GlobalVariableEntity>
+      <description>Web client URL</description>
+      <initValue>&#x27;http://localhost:3000&#x27;</initValue>
+      <name>BASE_URL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>API Gateway URL (used to sign in quickly and look up ids)</description>
+      <initValue>&#x27;http://localhost:4000&#x27;</initValue>
+      <name>API_URL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Password of every QA account created by setup/accounts.mjs</description>
+      <initValue>&#x27;QaPass2026!&#x27;</initValue>
+      <name>QA_PASSWORD</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>S1 Login account</description>
+      <initValue>&#x27;qa.s1@skillbridge.dev&#x27;</initValue>
+      <name>S1_EMAIL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>S2 Profile account</description>
+      <initValue>&#x27;qa.s2@skillbridge.dev&#x27;</initValue>
+      <name>S2_EMAIL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>S2 Password account</description>
+      <initValue>&#x27;qa.s2pw@skillbridge.dev&#x27;</initValue>
+      <name>S2PW_EMAIL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>S3 Chat sender / content author</description>
+      <initValue>&#x27;qa.s3a@skillbridge.dev&#x27;</initValue>
+      <name>S3A_EMAIL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>S3 Chat receiver</description>
+      <initValue>&#x27;qa.s3b@skillbridge.dev&#x27;</initValue>
+      <name>S3B_EMAIL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Filled at runtime by SB.init()</description>
+      <initValue>&#x27;&#x27;</initValue>
+      <name>S3B_ID</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Absolute folder with diagram.png / checklist.pdf; empty = &lt;project&gt;/Data Files/fixtures</description>
+      <initValue>&#x27;&#x27;</initValue>
+      <name>FIXTURES</name>
+   </GlobalVariableEntity>
+</GlobalVariableEntities>

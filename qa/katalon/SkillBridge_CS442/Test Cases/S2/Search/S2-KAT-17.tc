@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-17 | Owner: S2 Shady Hany | EP invalid (no match)
+People search with no match
+Data: /people q=zzqxw
+Expected: Empty state &#x27;Nobody found&#x27;</description>
+   <name>S2-KAT-17</name>
+   <tag>S2,Search,EP invalid (no match)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>13f06842-7364-51ec-b589-0a1003bc1f13</testCaseGuid>
+</TestCaseEntity>

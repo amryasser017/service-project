@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-20 | Owner: S2 Shady Hany | EP (signed out)
+Signed-out visitor sees &#x27;Join to learn&#x27; on cards
+Data: /skills
+Expected: Cards show &#x27;Join to learn&#x27; link instead of &#x27;Request&#x27;</description>
+   <name>S2-KAT-20</name>
+   <tag>S2,Search,EP (signed out)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4a882133-2aef-550f-b5f5-7479636236b9</testCaseGuid>
+</TestCaseEntity>

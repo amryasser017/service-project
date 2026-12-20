@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-02 | Owner: S3 Malak Fathallah | EP valid (Unicode)
+Arabic text and emoji
+Data: &#x27;مرحبا يا نور 👋&#x27;
+Expected: Delivered exactly as typed</description>
+   <name>S3-KAT-02</name>
+   <tag>S3,Chat,EP valid (Unicode)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>41e6c0a2-ea5f-50a0-acb1-1182233e36b6</testCaseGuid>
+</TestCaseEntity>

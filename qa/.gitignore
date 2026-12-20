@@ -1,0 +1,7 @@
+node_modules/
+setup/qa-data.json
+evidence/
+api-tests/fixtures/big-8mb.png
+katalon/SkillBridge_CS442/Reports/*
+!katalon/SkillBridge_CS442/Reports/.gitkeep
+__pycache__/

@@ -1,0 +1,8 @@
+{
+  "name": "skillbridge-cs442-security",
+  "private": true,
+  "description": "CS442 bonus - security tests (injection, XSS, JWT session expiry/tampering, rate limiting, headers)",
+  "scripts": { "test": "jest --runInBand" },
+  "devDependencies": { "jest": "^30.5.2" },
+  "jest": { "testEnvironment": "node", "testTimeout": 30000 }
+}

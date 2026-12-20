@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-05 | Owner: S2 Shady Hany | BVA max+1 (81)
+Location of 81 characters
+Data: &#x27;L&#x27; x 81
+Expected: Error toast &#x27;location: Too big ... &lt;=80 characters&#x27;</description>
+   <name>S2-KAT-05</name>
+   <tag>S2,User_Profile,BVA max+1 (81)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>d3ce6586-3ce3-5843-9aa4-133966cd42ba</testCaseGuid>
+</TestCaseEntity>

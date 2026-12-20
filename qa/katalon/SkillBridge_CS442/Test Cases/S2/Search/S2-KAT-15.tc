@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-15 | Owner: S2 Shady Hany | EP filter
+Category chip filter
+Data: first category chip
+Expected: Chip is pressed; results limited to that category</description>
+   <name>S2-KAT-15</name>
+   <tag>S2,Search,EP filter</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>dac58642-2698-54c0-b818-a1941a830d67</testCaseGuid>
+</TestCaseEntity>

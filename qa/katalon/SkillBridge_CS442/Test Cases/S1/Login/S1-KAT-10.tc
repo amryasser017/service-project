@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-10 | Owner: S1 Amr Yasser | EP invalid (suspended)
+Sign in with a suspended account
+Data: qa.suspended@skillbridge.dev / QaPass2026!
+Expected: Alert &#x27;This account is suspended. Contact the SkillBridge team.&#x27;</description>
+   <name>S1-KAT-10</name>
+   <tag>S1,Login,EP invalid (suspended)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>ec35a4ae-9ddb-530a-8cb7-027157486d32</testCaseGuid>
+</TestCaseEntity>

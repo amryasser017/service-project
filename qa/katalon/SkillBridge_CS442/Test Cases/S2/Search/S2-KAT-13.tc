@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-13 | Owner: S2 Shady Hany | BVA max+1 (61 chars)
+Very long query (61 characters)
+Data: &#x27;q&#x27; x 61
+Expected: Empty state; no error</description>
+   <name>S2-KAT-13</name>
+   <tag>S2,Search,BVA max+1 (61 chars)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>b551ad3c-a666-5bb8-936a-cf960a7e2b8e</testCaseGuid>
+</TestCaseEntity>

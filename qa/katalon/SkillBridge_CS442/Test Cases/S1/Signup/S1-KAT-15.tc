@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-15 | Owner: S1 Amr Yasser | BVA max+1 (129)
+Password of 129 characters
+Data: &#x27;a1&#x27; x 64 + &#x27;a&#x27;
+Expected: Alert &#x27;&lt;=128 characters&#x27;</description>
+   <name>S1-KAT-15</name>
+   <tag>S1,Signup,BVA max+1 (129)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>41003b88-fe79-5b50-b7c7-da68bbf92369</testCaseGuid>
+</TestCaseEntity>

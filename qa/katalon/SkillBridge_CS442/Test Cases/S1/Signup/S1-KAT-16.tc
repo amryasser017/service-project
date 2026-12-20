@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-16 | Owner: S1 Amr Yasser | BVA max (120)
+Email of exactly 120 characters
+Data: 113-char local part + &#x27;@qa.dev&#x27;
+Expected: Account created; /onboarding</description>
+   <name>S1-KAT-16</name>
+   <tag>S1,Signup,BVA max (120)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>8a66525d-a921-501b-a2f1-8ca7085d2a9d</testCaseGuid>
+</TestCaseEntity>

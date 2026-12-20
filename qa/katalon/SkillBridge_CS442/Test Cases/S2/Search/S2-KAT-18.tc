@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-18 | Owner: S2 Shady Hany | EP valid
+Clear search restores the full list
+Data: type &#x27;python&#x27; then click &#x27;Clear search&#x27;
+Expected: Full result count shown again</description>
+   <name>S2-KAT-18</name>
+   <tag>S2,Search,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>21c1f6bf-32ea-5de3-be94-62bcc0151da0</testCaseGuid>
+</TestCaseEntity>

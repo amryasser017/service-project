@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-08 | Owner: S3 Malak Fathallah | BVA max-1 (3999)
+Message of 3999 characters (with spaces)
+Data: &#x27;ab &#x27; x 1333
+Expected: Delivered</description>
+   <name>S3-KAT-08</name>
+   <tag>S3,Chat,BVA max-1 (3999)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>11b63303-9bcc-5092-867f-6881070b0966</testCaseGuid>
+</TestCaseEntity>

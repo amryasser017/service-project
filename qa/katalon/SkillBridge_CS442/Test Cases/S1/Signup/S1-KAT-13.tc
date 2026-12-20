@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-13 | Owner: S1 Amr Yasser | BVA 0
+Empty name
+Data: name=&#x27;&#x27;
+Expected: Alert &#x27;Name must have at least 2 characters&#x27;</description>
+   <name>S1-KAT-13</name>
+   <tag>S1,Signup,BVA 0</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>3019cf3c-6594-5ed8-907d-ac4e5a8f9eba</testCaseGuid>
+</TestCaseEntity>

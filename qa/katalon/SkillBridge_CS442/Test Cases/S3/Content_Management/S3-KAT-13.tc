@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-13 | Owner: S3 Malak Fathallah | BVA max+1 (141)
+Title of 141 characters
+Data: &#x27;T&#x27; x 141
+Expected: Alert &#x27;title: Too big ... &lt;=140 characters&#x27;</description>
+   <name>S3-KAT-13</name>
+   <tag>S3,Content_Management,BVA max+1 (141)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>53d8e51d-477d-5fb2-9b1f-e9b6771c3883</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-08 | Owner: S2 Shady Hany | EP valid
+Change password then change it back
+Data: QaPass2026! -&gt; TempPass2026 -&gt; QaPass2026!
+Expected: Toast &#x27;Password changed&#x27; twice</description>
+   <name>S2-KAT-08</name>
+   <tag>S2,User_Profile,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>18468876-df73-5f65-9189-a3a6866ea2c0</testCaseGuid>
+</TestCaseEntity>

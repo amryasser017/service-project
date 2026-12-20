@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-08 | Owner: S1 Amr Yasser | BVA max (128)
+Password of exactly 128 characters
+Data: qa.s1@skillbridge.dev / &#x27;p&#x27; x 128
+Expected: Accepted by validation, refused: &#x27;Incorrect email or password&#x27;</description>
+   <name>S1-KAT-08</name>
+   <tag>S1,Login,BVA max (128)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>bb632ed9-5d9b-5d3d-b4e9-45856878ba52</testCaseGuid>
+</TestCaseEntity>

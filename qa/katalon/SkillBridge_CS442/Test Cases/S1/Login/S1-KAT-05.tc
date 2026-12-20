@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-05 | Owner: S1 Amr Yasser | BVA 0
+Password empty, email valid
+Data: qa.s1@skillbridge.dev / &#x27;&#x27;
+Expected: Alert mentions &#x27;password&#x27; (&gt;=1 characters)</description>
+   <name>S1-KAT-05</name>
+   <tag>S1,Login,BVA 0</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>c9221ffd-45fa-5508-8b13-1c4f26079754</testCaseGuid>
+</TestCaseEntity>

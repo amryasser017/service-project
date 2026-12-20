@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-15 | Owner: S3 Malak Fathallah | EP valid
+Remove an attachment before publishing
+Data: attach diagram.png then &#x27;Remove diagram.png&#x27;
+Expected: Row disappears</description>
+   <name>S3-KAT-15</name>
+   <tag>S3,Content_Management,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>2c341f87-b299-57f2-b3ea-5029f020190e</testCaseGuid>
+</TestCaseEntity>

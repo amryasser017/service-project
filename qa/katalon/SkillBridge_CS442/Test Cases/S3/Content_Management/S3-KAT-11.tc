@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-11 | Owner: S3 Malak Fathallah | EP valid (kind)
+Publish as &#x27;Case study&#x27;
+Data: kind=case_study + valid fields
+Expected: Toast &#x27;Your experience is published&#x27;</description>
+   <name>S3-KAT-11</name>
+   <tag>S3,Content_Management,EP valid (kind)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>26a225cf-6c2a-5b1a-8edf-fa8b8edff628</testCaseGuid>
+</TestCaseEntity>

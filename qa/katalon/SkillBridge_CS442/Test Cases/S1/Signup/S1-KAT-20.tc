@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-20 | Owner: S1 Amr Yasser | EP navigation
+&#x27;Sign in&#x27; link on the register page
+Data: click &#x27;Sign in&#x27;
+Expected: Navigates to /login</description>
+   <name>S1-KAT-20</name>
+   <tag>S1,Signup,EP navigation</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0bd37151-9b7e-5f11-9cd8-483316f11ed9</testCaseGuid>
+</TestCaseEntity>

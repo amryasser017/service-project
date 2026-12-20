@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-11 | Owner: S1 Amr Yasser | EP valid
+Register a new account
+Data: Katalon Tester / unique email / Welcome2026
+Expected: Redirect to /onboarding</description>
+   <name>S1-KAT-11</name>
+   <tag>S1,Signup,EP valid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>ab251a9e-3c09-5c30-bf2f-d04af1979388</testCaseGuid>
+</TestCaseEntity>

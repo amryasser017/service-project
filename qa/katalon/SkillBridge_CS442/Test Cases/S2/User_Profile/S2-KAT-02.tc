@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-02 | Owner: S2 Shady Hany | BVA max (1500)
+Bio of exactly 1500 characters
+Data: &#x27;b&#x27; x 1500
+Expected: Toast &#x27;Profile saved&#x27;</description>
+   <name>S2-KAT-02</name>
+   <tag>S2,User_Profile,BVA max (1500)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>e2c4c11b-68ea-5339-ace0-02ee44f49a21</testCaseGuid>
+</TestCaseEntity>

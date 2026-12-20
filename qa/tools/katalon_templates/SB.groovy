@@ -1,0 +1,178 @@
+package qa
+
+import java.time.Duration
+import java.util.regex.Pattern
+import org.openqa.selenium.By
+import org.openqa.selenium.JavascriptExecutor
+import org.openqa.selenium.WebDriver
+import org.openqa.selenium.support.ui.ExpectedConditions
+import org.openqa.selenium.support.ui.WebDriverWait
+import com.kms.katalon.core.annotation.Keyword
+import com.kms.katalon.core.configuration.RunConfiguration
+import com.kms.katalon.core.testobject.ConditionType
+import com.kms.katalon.core.testobject.TestObject
+import com.kms.katalon.core.webui.driver.DriverFactory
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import internal.GlobalVariable
+
+/**
+ * SkillBridge keyword library for the CS442 Katalon suites.
+ * Every wait is explicit (WebUI.waitFor... / WebDriverWait) - no fixed delays.
+ */
+class SB {
+	static final int T = 10
+	static final String ERROR = '[data-testid="form-error"]'
+	static final String SEARCH = 'input[type="search"]'
+	static final String SKILL_CARD = '[data-testid="skill-card"]'
+	static final String EMPTY = '[data-testid="empty-state"]'
+	static final String COMPOSER = 'textarea[aria-label="Message"]'
+	static final String SEND = 'button[aria-label="Send"]'
+
+	static TestObject css(String selector) {
+		TestObject o = new TestObject(selector)
+		o.addProperty('css', ConditionType.EQUALS, selector)
+		return o
+	}
+	static TestObject xpath(String x) {
+		TestObject o = new TestObject(x)
+		o.addProperty('xpath', ConditionType.EQUALS, x)
+		return o
+	}
+	static WebDriver driver() { DriverFactory.getWebDriver() }
+	static WebDriverWait waiter() { new WebDriverWait(driver(), Duration.ofSeconds(T)) }
+
+	// ---------------- navigation ----------------
+	@Keyword static void open(String path) {
+		WebUI.openBrowser('')
+		WebUI.setViewPortSize(1366, 900)
+		WebUI.navigateToUrl(GlobalVariable.BASE_URL + path)
+	}
+	@Keyword static void go(String path) { WebUI.navigateToUrl(GlobalVariable.BASE_URL + path) }
+	@Keyword static void expectUrl(String part) { waiter().until(ExpectedConditions.urlContains(part)) }
+	@Keyword static void expectUrlEndsWith(String end) { waiter().until({ d -> d.getCurrentUrl().endsWith(end) } as com.google.common.base.Function) }
+
+	// ---------------- elements ----------------
+	@Keyword static void type(String sel, String text) {
+		WebUI.waitForElementVisible(css(sel), T)
+		WebUI.clearText(css(sel))
+		WebUI.sendKeys(css(sel), text)
+	}
+	/** Sets long values through the React value setter (thousands of key presses are slow). */
+	@Keyword static void fill(String sel, String text) {
+		WebUI.waitForElementVisible(css(sel), T)
+		def el = WebUI.findWebElement(css(sel), T)
+		((JavascriptExecutor) driver()).executeScript('''
+			const el = arguments[0], v = arguments[1];
+			const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+			Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+			el.dispatchEvent(new Event('input', { bubbles: true }));''', el, text)
+	}
+	@Keyword static void click(String sel) {
+		WebUI.waitForElementClickable(css(sel), T)
+		WebUI.scrollToElement(css(sel), T)
+		WebUI.click(css(sel))
+	}
+	@Keyword static void clickText(String tag, String text) {
+		TestObject o = xpath("//${tag}[normalize-space()=" + "'" + text + "'" + " or starts-with(normalize-space(),'" + text + "')]")
+		WebUI.waitForElementClickable(o, T)
+		WebUI.click(o)
+	}
+	@Keyword static void select(String sel, String value) {
+		WebUI.waitForElementVisible(css(sel), T)
+		WebUI.selectOptionByValue(css(sel), value, false)
+	}
+	@Keyword static void expectVisible(String sel) { assert WebUI.waitForElementVisible(css(sel), T) : "Not visible: ${sel}" }
+	@Keyword static void expectGone(String sel) { assert WebUI.waitForElementNotPresent(css(sel), T) : "Still present: ${sel}" }
+	@Keyword static void expectText(String sel, String text) {
+		WebUI.waitForElementVisible(css(sel), T)
+		waiter().until({ d -> d.findElements(By.cssSelector(sel)).any { it.getText().contains(text) } } as com.google.common.base.Function)
+	}
+	@Keyword static void expectValue(String sel, String value) {
+		WebUI.waitForElementVisible(css(sel), T)
+		WebUI.verifyElementAttributeValue(css(sel), 'value', value, T)
+	}
+	@Keyword static void expectToast(String kind, String text) { expectText("[data-testid=\"toast-${kind}\"]", text) }
+	@Keyword static void expectLastMine(String text) {
+		waiter().until({ d ->
+			def mine = d.findElements(By.cssSelector('[data-testid="message"][data-mine="true"]'))
+			mine && mine.last().getText().contains(text) && mine.last().getAttribute('data-pending') == 'false'
+		} as com.google.common.base.Function)
+	}
+
+	// ---------------- API helpers (setup only, not under test here) ----------------
+	static def http(String method, String path, Map body = null, String token = null) {
+		HttpURLConnection c = (HttpURLConnection) new URL(GlobalVariable.API_URL + path).openConnection()
+		c.setRequestMethod(method)
+		c.setRequestProperty('Content-Type', 'application/json')
+		if (token) c.setRequestProperty('Authorization', 'Bearer ' + token)
+		if (body != null) { c.setDoOutput(true); c.getOutputStream().write(JsonOutput.toJson(body).getBytes('UTF-8')) }
+		def stream = c.getResponseCode() < 400 ? c.getInputStream() : c.getErrorStream()
+		return new JsonSlurper().parse(stream, 'UTF-8')
+	}
+	static String token(String email) { http('POST', '/auth/login', [email: email, password: GlobalVariable.QA_PASSWORD]).token }
+	@Keyword static int apiTotal(String path) { http('GET', path).total as int }
+	@Keyword static void init() {
+		if (!GlobalVariable.S3B_ID) GlobalVariable.S3B_ID = http('POST', '/auth/login', [email: GlobalVariable.S3B_EMAIL, password: GlobalVariable.QA_PASSWORD]).user.id
+	}
+
+	// ---------------- auth ----------------
+	@Keyword static void loginUI(String email, String password) {
+		open('/login')
+		type('#email', email)
+		type('#password', password)
+		click('[data-testid="login-submit"]')
+	}
+	/** Fast sign in: token from the API stored exactly like the web client stores it. */
+	@Keyword static void loginAs(String email, String path) {
+		init()
+		String t = token(email)
+		open('/login')
+		WebUI.executeJavaScript("localStorage.setItem('sb.token', arguments[0])", [t])
+		go(path)
+	}
+	@Keyword static void register(String name, String email, String password) {
+		open('/register')
+		type('#name', name)
+		type('#email', email)
+		type('#password', password)
+		click('[data-testid="register-submit"]')
+	}
+	@Keyword static String uniqueEmail(String p) { "${p}.${System.currentTimeMillis()}@qa.skillbridge.dev" }
+	@Keyword static String emailOfLength(int n) {
+		String local = ('k' + System.currentTimeMillis()).padRight(n - '@qa.dev'.length(), 'x')
+		return local + '@qa.dev'
+	}
+
+	// ---------------- module helpers ----------------
+	@Keyword static void openChat() {
+		init()
+		String t = token(GlobalVariable.S3A_EMAIL)
+		String conv = http('POST', '/conversations', [userId: GlobalVariable.S3B_ID], t).conversation.id
+		open('/login')
+		WebUI.executeJavaScript("localStorage.setItem('sb.token', arguments[0])", [t])
+		go('/messages?c=' + conv)
+		WebUI.waitForElementVisible(css(COMPOSER), T)
+	}
+	@Keyword static void openExperienceForm() {
+		loginAs(GlobalVariable.S3A_EMAIL, '/experiences/new')
+		waiter().until({ d -> d.findElements(By.cssSelector('#c option')).size() > 1 } as com.google.common.base.Function)
+	}
+	static final Map VALID = [
+		'#t': 'Reducing scrap on line 3 with daily huddles',
+		'#s': 'Ten-minute shift huddles cut scrap by a third in two months.',
+		'#f': 'Manufacturing',
+		'#challenge': 'Scrap on line 3 was double the plant average and nobody knew why.',
+		'#approach': 'We started a ten-minute huddle at every shift change and tracked defects on a whiteboard.',
+		'#lessons': 'Operators already knew the causes; they needed a place to say it.']
+	@Keyword static void fillExperience(Map overrides) {
+		(VALID + overrides).each { k, v -> fill(k as String, v as String) }
+		WebUI.selectOptionByIndex(css('#c'), 1)
+	}
+	@Keyword static void attach(String file) {
+		String dir = GlobalVariable.FIXTURES ?: (RunConfiguration.getProjectDir() + '/Data Files/fixtures')
+		WebUI.uploadFile(css('input[type="file"]'), new File(dir, file).getAbsolutePath())
+	}
+	@Keyword static void close() { WebUI.closeBrowser() }
+}

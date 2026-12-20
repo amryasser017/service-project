@@ -1,0 +1,18 @@
+{
+  "name": "skillbridge-cs442-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CS442 final project - API tests for the SkillBridge API Gateway (Jest + fetch). Same IDs as the Postman collection.",
+  "scripts": {
+    "setup": "node ../setup/accounts.mjs",
+    "test": "jest --runInBand",
+    "test:s1": "jest tests/S1 --runInBand",
+    "test:s2": "jest tests/S2 --runInBand",
+    "test:s3": "jest tests/S3 --runInBand",
+    "test:report": "jest --runInBand --json --outputFile=../evidence/api/jest-results.json",
+    "postman": "newman run postman/SkillBridge_CS442.postman_collection.json -e postman/SkillBridge_local.postman_environment.json"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "jest": "^30.5.2" },
+  "jest": { "testEnvironment": "node", "testTimeout": 15000 }
+}

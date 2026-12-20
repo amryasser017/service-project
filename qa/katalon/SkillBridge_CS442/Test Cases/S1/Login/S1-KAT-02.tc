@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S1-KAT-02 | Owner: S1 Amr Yasser | EP invalid
+Wrong password for an existing account
+Data: ahmed@skillbridge.dev / Wrong12345
+Expected: Alert &#x27;Incorrect email or password&#x27;</description>
+   <name>S1-KAT-02</name>
+   <tag>S1,Login,EP invalid</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>3d756676-78a2-5d0c-bda3-44ad63a15fc0</testCaseGuid>
+</TestCaseEntity>

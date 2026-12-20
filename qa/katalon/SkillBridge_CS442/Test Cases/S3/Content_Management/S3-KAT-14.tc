@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-14 | Owner: S3 Malak Fathallah | EP valid (file type)
+Attach a PDF document
+Data: fixtures/checklist.pdf
+Expected: Attachment row &#x27;checklist.pdf&#x27; of kind &#x27;document&#x27;</description>
+   <name>S3-KAT-14</name>
+   <tag>S3,Content_Management,EP valid (file type)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>6d53c5ca-325e-522e-9dc5-9738369a96bc</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-14 | Owner: S2 Shady Hany | EP filter
+Format filter &#x27;Online&#x27;
+Data: format=online
+Expected: Every card shows &#x27;Online&#x27;</description>
+   <name>S2-KAT-14</name>
+   <tag>S2,Search,EP filter</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4e9b17ff-28e9-5274-8b70-2a34a548539d</testCaseGuid>
+</TestCaseEntity>

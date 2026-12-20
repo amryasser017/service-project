@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-03 | Owner: S2 Shady Hany | BVA max+1 (1501)
+Bio of 1501 characters
+Data: &#x27;b&#x27; x 1501
+Expected: Error toast &#x27;bio: Too big ... &lt;=1500 characters&#x27;</description>
+   <name>S2-KAT-03</name>
+   <tag>S2,User_Profile,BVA max+1 (1501)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>beddd943-0d62-5463-81d3-2c34575dcbab</testCaseGuid>
+</TestCaseEntity>

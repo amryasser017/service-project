@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S2-KAT-11 | Owner: S2 Shady Hany | EP valid (match)
+Search skills for &#x27;lean&#x27;
+Data: q=lean
+Expected: At least one card mentioning &#x27;Lean&#x27;</description>
+   <name>S2-KAT-11</name>
+   <tag>S2,Search,EP valid (match)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>a7b0aeb3-c6d8-52c0-8e0a-aceb7df04c98</testCaseGuid>
+</TestCaseEntity>

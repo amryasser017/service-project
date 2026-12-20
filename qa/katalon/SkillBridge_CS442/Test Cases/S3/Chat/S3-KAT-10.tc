@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>S3-KAT-10 | Owner: S3 Malak Fathallah | BVA min (1)
+Send button becomes enabled after 1 character
+Data: &#x27;a&#x27;
+Expected: Send enabled</description>
+   <name>S3-KAT-10</name>
+   <tag>S3,Chat,BVA min (1)</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>43290fde-5595-5392-b8b5-e911657b6c29</testCaseGuid>
+</TestCaseEntity>
