@@ -153,6 +153,8 @@ def blocks_table(svc, controller_files, dtos, guards, extra=''):
 def env_table(rows):
     out = '| Vercel project | Deployed URL | Environment variables (names only) |\n|---|---|---|\n'
     for key, name, env in rows:
+        u = URLS.get(key, {}).get('url')
+        if u: name = name.replace(f'skillbridge-…-{key}', u.split('//')[1].split('.')[0])
         out += f"| {name} | {url(key)} | {', '.join(f'`{e}`' for e in env)} |\n"
     return out
 
@@ -588,7 +590,10 @@ def build(key, m):
            '### Shared (team)', '', env_table(SHARED_DEPLOY),
            'Secrets (`MONGODB_URI`, `JWT_SECRET`, `INTERNAL_TOKEN`, `ANTHROPIC_API_KEY`) are stored only as encrypted Vercel environment variables. '
            'All projects are created and configured by `node deploy/vercel/deploy.mjs`; `--check` re-tests every `/health` URL.', '',
-           f"Health check: {url('gateway')}/health lists every service and its status.", '']
+           f"Health check: {url('gateway')}/health lists every service and its status. "
+           'After deployment the online smoke test (`API_URL=<gateway> npm run test:smoke`) passed 23/23, including long polling and SSE.', '',
+           '![Health of the deployed system](screenshots/online-health.jpg)', '',
+           '![The deployed web app](screenshots/online-explore.jpg)', '']
 
     md += ['## 10. Run and test locally', '', RUN_LOCAL.format(repo=REPO),
            '**Screenshots**', '', '![Health of all services](screenshots/health.jpg)', '',

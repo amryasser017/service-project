@@ -2,7 +2,7 @@
 
 **Course:** CS425 Service-Oriented Computing · **Team:** Amr Yasser (242537), Shady Hany (245331), Ahmed Alaa (212553)  
 **Repository:** https://github.com/amryasser017/service-project · **My services:** exchange-service, wallet-service, community-service  
-**Web app:** _(added after deployment)_ · **API Gateway:** _(added after deployment)_
+**Web app:** https://skillbridge-1237-web.vercel.app · **API Gateway:** https://skillbridge-1237-gateway.vercel.app
 
 SkillBridge is a skill-exchange, mentorship and experience-sharing platform built as a
 service-oriented system: a Next.js web app, one API Gateway and eleven NestJS microservices, each
@@ -416,21 +416,25 @@ Contracts are shared in `packages/contracts` (message patterns, event names and 
 
 | Vercel project | Deployed URL | Environment variables (names only) |
 |---|---|---|
-| skillbridge-…-exchange | _(added after deployment)_ | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS`, `PROFILE_SERVICE_URL`, `WALLET_SERVICE_URL` |
-| skillbridge-…-wallet | _(added after deployment)_ | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS` |
-| skillbridge-…-community | _(added after deployment)_ | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS` |
+| skillbridge-1237-exchange | https://skillbridge-1237-exchange.vercel.app | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS`, `PROFILE_SERVICE_URL`, `WALLET_SERVICE_URL` |
+| skillbridge-1237-wallet | https://skillbridge-1237-wallet.vercel.app | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS` |
+| skillbridge-1237-community | https://skillbridge-1237-community.vercel.app | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS` |
 
 ### Shared (team)
 
 | Vercel project | Deployed URL | Environment variables (names only) |
 |---|---|---|
-| skillbridge-…-gateway (shared) | _(added after deployment)_ | `TRANSPORT`, `JWT_SECRET`, `INTERNAL_TOKEN`, `FRONTEND_ORIGIN`, `EVENT_SUBSCRIBER_URLS`, `AUTH_SERVICE_URL`, `PROFILE_SERVICE_URL`, `MENTORSHIP_SERVICE_URL`, `MESSAGING_SERVICE_URL`, `AI_SERVICE_URL`, `NOTIFICATION_SERVICE_URL`, `KNOWLEDGE_SERVICE_URL`, `MEDIA_SERVICE_URL`, `EXCHANGE_SERVICE_URL`, `WALLET_SERVICE_URL`, `COMMUNITY_SERVICE_URL` |
-| skillbridge-…-auth (shared) | _(added after deployment)_ | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS`, `JWT_SECRET`, `ADMIN_EMAILS (optional)` |
-| skillbridge-…-web (shared, Next.js) | _(added after deployment)_ | `NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL` |
+| skillbridge-1237-gateway (shared) | https://skillbridge-1237-gateway.vercel.app | `TRANSPORT`, `JWT_SECRET`, `INTERNAL_TOKEN`, `FRONTEND_ORIGIN`, `EVENT_SUBSCRIBER_URLS`, `AUTH_SERVICE_URL`, `PROFILE_SERVICE_URL`, `MENTORSHIP_SERVICE_URL`, `MESSAGING_SERVICE_URL`, `AI_SERVICE_URL`, `NOTIFICATION_SERVICE_URL`, `KNOWLEDGE_SERVICE_URL`, `MEDIA_SERVICE_URL`, `EXCHANGE_SERVICE_URL`, `WALLET_SERVICE_URL`, `COMMUNITY_SERVICE_URL` |
+| skillbridge-1237-auth (shared) | https://skillbridge-1237-auth.vercel.app | `TRANSPORT`, `MONGODB_URI`, `INTERNAL_TOKEN`, `EVENT_SUBSCRIBER_URLS`, `JWT_SECRET`, `ADMIN_EMAILS (optional)` |
+| skillbridge-1237-web (shared, Next.js) | https://skillbridge-1237-web.vercel.app | `NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL` |
 
 Secrets (`MONGODB_URI`, `JWT_SECRET`, `INTERNAL_TOKEN`, `ANTHROPIC_API_KEY`) are stored only as encrypted Vercel environment variables. All projects are created and configured by `node deploy/vercel/deploy.mjs`; `--check` re-tests every `/health` URL.
 
-Health check: _(added after deployment)_/health lists every service and its status.
+Health check: https://skillbridge-1237-gateway.vercel.app/health lists every service and its status. After deployment the online smoke test (`API_URL=<gateway> npm run test:smoke`) passed 23/23, including long polling and SSE.
+
+![Health of the deployed system](screenshots/online-health.jpg)
+
+![The deployed web app](screenshots/online-explore.jpg)
 
 ## 10. Run and test locally
 

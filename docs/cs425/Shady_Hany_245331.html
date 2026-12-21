@@ -16,7 +16,7 @@ p { margin: 6px 0; }
 </style></head><body><h1>SkillBridge — Shady Hany (245331)</h1>
 <p><strong>Course:</strong> CS425 Service-Oriented Computing · <strong>Team:</strong> Amr Yasser (242537), Shady Hany (245331), Ahmed Alaa (212553)<br />
 <strong>Repository:</strong> https://github.com/amryasser017/service-project · <strong>My services:</strong> notification-service, knowledge-service, media-service<br />
-<strong>Web app:</strong> <em>(added after deployment)</em> · <strong>API Gateway:</strong> <em>(added after deployment)</em></p>
+<strong>Web app:</strong> https://skillbridge-1237-web.vercel.app · <strong>API Gateway:</strong> https://skillbridge-1237-gateway.vercel.app</p>
 <p>SkillBridge is a skill-exchange, mentorship and experience-sharing platform built as a
 service-oriented system: a Next.js web app, one API Gateway and eleven NestJS microservices, each
 with its own MongoDB database. The team shares the <strong>Next.js frontend, the API Gateway and the
@@ -1010,18 +1010,18 @@ export class MessagingController {
 </thead>
 <tbody>
 <tr>
-<td>skillbridge-…-notification</td>
-<td><em>(added after deployment)</em></td>
+<td>skillbridge-1237-notification</td>
+<td>https://skillbridge-1237-notification.vercel.app</td>
 <td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
 </tr>
 <tr>
-<td>skillbridge-…-knowledge</td>
-<td><em>(added after deployment)</em></td>
+<td>skillbridge-1237-knowledge</td>
+<td>https://skillbridge-1237-knowledge.vercel.app</td>
 <td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
 </tr>
 <tr>
-<td>skillbridge-…-media</td>
-<td><em>(added after deployment)</em></td>
+<td>skillbridge-1237-media</td>
+<td>https://skillbridge-1237-media.vercel.app</td>
 <td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
 </tr>
 </tbody>
@@ -1037,24 +1037,26 @@ export class MessagingController {
 </thead>
 <tbody>
 <tr>
-<td>skillbridge-…-gateway (shared)</td>
-<td><em>(added after deployment)</em></td>
+<td>skillbridge-1237-gateway (shared)</td>
+<td>https://skillbridge-1237-gateway.vercel.app</td>
 <td><code>TRANSPORT</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>FRONTEND_ORIGIN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>AUTH_SERVICE_URL</code>, <code>PROFILE_SERVICE_URL</code>, <code>MENTORSHIP_SERVICE_URL</code>, <code>MESSAGING_SERVICE_URL</code>, <code>AI_SERVICE_URL</code>, <code>NOTIFICATION_SERVICE_URL</code>, <code>KNOWLEDGE_SERVICE_URL</code>, <code>MEDIA_SERVICE_URL</code>, <code>EXCHANGE_SERVICE_URL</code>, <code>WALLET_SERVICE_URL</code>, <code>COMMUNITY_SERVICE_URL</code></td>
 </tr>
 <tr>
-<td>skillbridge-…-auth (shared)</td>
-<td><em>(added after deployment)</em></td>
+<td>skillbridge-1237-auth (shared)</td>
+<td>https://skillbridge-1237-auth.vercel.app</td>
 <td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>JWT_SECRET</code>, <code>ADMIN_EMAILS (optional)</code></td>
 </tr>
 <tr>
-<td>skillbridge-…-web (shared, Next.js)</td>
-<td><em>(added after deployment)</em></td>
+<td>skillbridge-1237-web (shared, Next.js)</td>
+<td>https://skillbridge-1237-web.vercel.app</td>
 <td><code>NEXT_PUBLIC_API_URL</code>, <code>API_INTERNAL_URL</code></td>
 </tr>
 </tbody>
 </table>
 <p>Secrets (<code>MONGODB_URI</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>ANTHROPIC_API_KEY</code>) are stored only as encrypted Vercel environment variables. All projects are created and configured by <code>node deploy/vercel/deploy.mjs</code>; <code>--check</code> re-tests every <code>/health</code> URL.</p>
-<p>Health check: <em>(added after deployment)</em>/health lists every service and its status.</p>
+<p>Health check: https://skillbridge-1237-gateway.vercel.app/health lists every service and its status. After deployment the online smoke test (<code>API_URL=&lt;gateway&gt; npm run test:smoke</code>) passed 23/23, including long polling and SSE.</p>
+<p><img alt="Health of the deployed system" src="screenshots/online-health.jpg" /></p>
+<p><img alt="The deployed web app" src="screenshots/online-explore.jpg" /></p>
 <h2>10. Run and test locally</h2>
 <p><strong>Requirements:</strong> Node.js 22+, Docker Desktop (for MongoDB and Redis).</p>
 <pre><code class="language-bash">git clone https://github.com/amryasser017/service-project.git &amp;&amp; cd service-project

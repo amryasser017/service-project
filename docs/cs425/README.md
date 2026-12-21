@@ -9,6 +9,8 @@ database schemas, real-time feature, Next.js rendering, NestJS building blocks, 
 | Shady Hany | 245331 | notification, knowledge, media | Server-Sent Events (notifications) | [Markdown](Shady_Hany_245331.md) · [PDF](Shady_Hany_245331.pdf) |
 | Ahmed Alaa | 212553 | exchange, wallet, community | Short polling (exchange status, wallet) | [Markdown](Ahmed_Alaa_212553.md) · [PDF](Ahmed_Alaa_212553.pdf) |
 
+**Live:** https://skillbridge-1237-web.vercel.app · API Gateway https://skillbridge-1237-gateway.vercel.app/health
+
 Shared by the team: Next.js web app (`apps/client`), API Gateway (`apps/api-gateway`), auth-service.
 
 Regenerate (e.g. after deployment, when `deploy/vercel/urls.json` exists):
