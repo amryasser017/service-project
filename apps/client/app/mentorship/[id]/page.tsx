@@ -23,9 +23,10 @@ export default function MentorshipDetail({ params }: { params: Promise<{ id: str
   const [busy, setBusy] = useState(false);
 
   if (error) return <AppShell requireAuth><ErrorState message={error.message} onRetry={reload} /></AppShell>;
-  if (loading || !data) return <AppShell requireAuth><Skeleton className="h-72" /></AppShell>;
+  // Wait for both the data and the signed-in session (the data can arrive first).
+  if (loading || !data || !session) return <AppShell requireAuth><Skeleton className="h-72" /></AppShell>;
   const m = data.mentorship;
-  const me = session!.account.id;
+  const me = session.account.id;
   const isMentor = m.mentorId === me;
   const other = isMentor ? m.menteeId : m.mentorId;
   const sessions = m.sessions ?? [];
