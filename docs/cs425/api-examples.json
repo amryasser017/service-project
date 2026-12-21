@@ -1,0 +1,1635 @@
+{
+  "profile.me": {
+    "method": "GET",
+    "path": "/profiles/me",
+    "body": null,
+    "status": 200,
+    "data": {
+      "userId": "usr_vc7ie1kshd5p",
+      "avatarHue": 156,
+      "bio": "Final-year CS student. I love making tools that save people time and I enjoy teaching technology to people who think it is not for them.",
+      "careerStage": "student",
+      "createdAt": "2026-12-14T19:12:33.454Z",
+      "fields": [
+        "Software",
+        "Artificial intelligence"
+      ],
+      "headline": "Computer science student · AI & Python",
+      "interests": [
+        "manufacturing",
+        "product design"
+      ],
+      "languages": [
+        "Arabic",
+        "English"
+      ],
+      "location": "Cairo, Egypt",
+      "mentor": {
+        "enabled": true,
+        "expertise": [
+          "AI tools",
+          "Python"
+        ],
+        "topics": [
+          "AI assistants for professionals",
+          "Getting comfortable with technology"
+        ],
+        "availability": "Weekends",
+        "format": "online",
+        "bio": "Reverse mentor: I help experienced professionals use AI and modern digital tools without the jargon.",
+        "directions": [
+          "reverse"
+        ],
+        "rating": 0,
+        "ratingCount": 0
+      },
+      "name": "Laila Mostafa",
+      "skillsOffered": [
+        {
+          "name": "AI tools for everyday work",
+          "category": "Data & AI",
+          "level": "advanced",
+          "description": "ChatGPT-style assistants, prompts that work, and automating boring documents.",
+          "teachingExperience": "Ran three workshops for my university staff.",
+          "availability": "Flexible, evenings",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_o1ofbq93wpqn",
+          "key": "ai tools for everyday work",
+          "createdAt": "2026-12-14T19:12:34.654Z"
+        },
+        {
+          "name": "Python for beginners",
+          "category": "Programming & Software",
+          "level": "advanced",
+          "description": "From zero to small useful scripts.",
+          "teachingExperience": "",
+          "availability": "Flexible, evenings",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_807svkjtd5sq",
+          "key": "python for beginners",
+          "createdAt": "2026-12-14T19:12:34.661Z"
+        }
+      ],
+      "skillsWanted": [
+        {
+          "name": "Root cause analysis",
+          "category": "Engineering & Manufacturing",
+          "currentLevel": "beginner",
+          "objective": "Understand how real engineers investigate failures.",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_gknbrgg4ppa1",
+          "key": "root cause analysis",
+          "createdAt": "2026-12-14T19:12:34.666Z"
+        },
+        {
+          "name": "Public speaking",
+          "category": "Marketing & Communication",
+          "currentLevel": "intermediate",
+          "objective": "Present my graduation project with confidence.",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_ju65xjsx6uqg",
+          "key": "public speaking",
+          "createdAt": "2026-12-14T19:12:34.670Z"
+        }
+      ],
+      "stats": {
+        "sessionsTaught": 1,
+        "sessionsLearned": 0
+      },
+      "updatedAt": "2026-12-21T22:21:30.505Z",
+      "yearsExperience": 1
+    }
+  },
+  "profile.update": {
+    "method": "PATCH",
+    "path": "/profiles/me",
+    "body": {
+      "headline": "Computer science student · AI & Python"
+    },
+    "status": 200,
+    "data": {
+      "userId": "usr_vc7ie1kshd5p",
+      "avatarHue": 156,
+      "bio": "Final-year CS student. I love making tools that save people time and I enjoy teaching technology to people who think it is not for them.",
+      "careerStage": "student",
+      "createdAt": "2026-12-14T19:12:33.454Z",
+      "fields": [
+        "Software",
+        "Artificial intelligence"
+      ],
+      "headline": "Computer science student · AI & Python",
+      "interests": [
+        "manufacturing",
+        "product design"
+      ],
+      "languages": [
+        "Arabic",
+        "English"
+      ],
+      "location": "Cairo, Egypt",
+      "mentor": {
+        "enabled": true,
+        "expertise": [
+          "AI tools",
+          "Python"
+        ],
+        "topics": [
+          "AI assistants for professionals",
+          "Getting comfortable with technology"
+        ],
+        "availability": "Weekends",
+        "format": "online",
+        "bio": "Reverse mentor: I help experienced professionals use AI and modern digital tools without the jargon.",
+        "directions": [
+          "reverse"
+        ],
+        "rating": 0,
+        "ratingCount": 0
+      },
+      "name": "Laila Mostafa",
+      "skillsOffered": [
+        {
+          "name": "AI tools for everyday work",
+          "category": "Data & AI",
+          "level": "advanced",
+          "description": "ChatGPT-style assistants, prompts that work, and automating boring documents.",
+          "teachingExperience": "Ran three workshops for my university staff.",
+          "availability": "Flexible, evenings",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_o1ofbq93wpqn",
+          "key": "ai tools for everyday work",
+          "createdAt": "2026-12-14T19:12:34.654Z"
+        },
+        {
+          "name": "Python for beginners",
+          "category": "Programming & Software",
+          "level": "advanced",
+          "description": "From zero to small useful scripts.",
+          "teachingExperience": "",
+          "availability": "Flexible, evenings",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_807svkjtd5sq",
+          "key": "python for beginners",
+          "createdAt": "2026-12-14T19:12:34.661Z"
+        }
+      ],
+      "skillsWanted": [
+        {
+          "name": "Root cause analysis",
+          "category": "Engineering & Manufacturing",
+          "currentLevel": "beginner",
+          "objective": "Understand how real engineers investigate failures.",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_gknbrgg4ppa1",
+          "key": "root cause analysis",
+          "createdAt": "2026-12-14T19:12:34.666Z"
+        },
+        {
+          "name": "Public speaking",
+          "category": "Marketing & Communication",
+          "currentLevel": "intermediate",
+          "objective": "Present my graduation project with confidence.",
+          "format": "online",
+          "language": "Arabic",
+          "id": "skl_ju65xjsx6uqg",
+          "key": "public speaking",
+          "createdAt": "2026-12-14T19:12:34.670Z"
+        }
+      ],
+      "stats": {
+        "sessionsTaught": 1,
+        "sessionsLearned": 0
+      },
+      "updatedAt": "2026-12-21T22:28:27.557Z",
+      "yearsExperience": 1
+    }
+  },
+  "profile.mentors": {
+    "method": "GET",
+    "path": "/mentors?pageSize=1",
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "userId": "usr_h6001zzrm0ta",
+          "name": "Mahmoud Fahmy",
+          "headline": "Retired production manager · 35 years in manufacturing",
+          "avatarHue": 9,
+          "careerStage": "retired",
+          "location": "Alexandria, Egypt",
+          "yearsExperience": 35,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": true,
+          "rating": 0,
+          "mentorProfile": {
+            "enabled": true,
+            "expertise": [
+              "Manufacturing",
+              "Quality",
+              "Operations management"
+            ],
+            "topics": [
+              "First job in a factory",
+              "Lean and quality",
+              "Becoming a supervisor"
+            ],
+            "availability": "Two evenings a week",
+            "format": "online",
+            "bio": "I mentor young engineers who are entering manufacturing and want to understand the floor, not only the theory.",
+            "directions": [
+              "traditional"
+            ],
+            "rating": 0,
+            "ratingCount": 0
+          },
+          "fields": [
+            "Manufacturing",
+            "Quality management",
+            "Lean operations"
+          ],
+          "bio": "I spent 35 years on factory floors, from shift engineer to production manager of a plant with 600 people. I learned most of what I know from breakdowns, audits and the operators who taught me patience. I want that knowledge to stay useful."
+        }
+      ],
+      "total": 3,
+      "page": 1,
+      "pageSize": 1
+    }
+  },
+  "profile.skills": {
+    "method": "GET",
+    "path": "/skills?q=python&pageSize=1",
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "skill": {
+            "name": "Python",
+            "category": "Programming & Software",
+            "level": "expert",
+            "description": "Backend and automation",
+            "teachingExperience": "",
+            "availability": "",
+            "format": "online",
+            "language": "English",
+            "id": "skl_cfkwh32courm",
+            "key": "python",
+            "createdAt": "2026-12-21T22:13:57.642Z"
+          },
+          "person": {
+            "userId": "usr_3slxxbvb5vva",
+            "name": "Ahmed Smoke",
+            "headline": "",
+            "avatarHue": 192,
+            "careerStage": "early_career",
+            "location": "",
+            "yearsExperience": 0,
+            "languages": [
+              "English"
+            ],
+            "mentor": false,
+            "rating": 0
+          }
+        }
+      ],
+      "total": 5,
+      "page": 1,
+      "pageSize": 1
+    }
+  },
+  "mentorship.request": {
+    "method": "POST",
+    "path": "/mentorships",
+    "body": {
+      "mentorId": "usr_h6001zzrm0ta",
+      "direction": "traditional",
+      "topic": "First job in a factory",
+      "goals": "Understand how a production line is organised",
+      "message": "Hello, I would love your guidance as I start my first engineering job."
+    },
+    "status": 201,
+    "data": {
+      "id": "mnt_57qm3smxw30x",
+      "mentorId": "usr_h6001zzrm0ta",
+      "direction": "traditional",
+      "topic": "First job in a factory",
+      "goals": "Understand how a production line is organised",
+      "message": "Hello, I would love your guidance as I start my first engineering job.",
+      "menteeId": "usr_fvg7gg8n9mmz",
+      "participants": [
+        "usr_h6001zzrm0ta",
+        "usr_fvg7gg8n9mmz"
+      ],
+      "status": "pending",
+      "createdAt": "2026-12-21T22:21:30.545Z",
+      "updatedAt": "2026-12-21T22:21:30.545Z"
+    }
+  },
+  "mentorship.list": {
+    "method": "GET",
+    "path": "/mentorships",
+    "body": null,
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "id": "mnt_57qm3smxw30x",
+          "mentorId": "usr_h6001zzrm0ta",
+          "direction": "traditional",
+          "topic": "First job in a factory",
+          "goals": "Understand how a production line is organised",
+          "message": "Hello, I would love your guidance as I start my first engineering job.",
+          "menteeId": "usr_fvg7gg8n9mmz",
+          "participants": [
+            "usr_h6001zzrm0ta",
+            "usr_fvg7gg8n9mmz"
+          ],
+          "status": "pending",
+          "createdAt": "2026-12-21T22:21:30.545Z",
+          "updatedAt": "2026-12-21T22:21:30.545Z",
+          "nextSession": null
+        }
+      ],
+      "people": {
+        "usr_fvg7gg8n9mmz": {
+          "userId": "usr_fvg7gg8n9mmz",
+          "name": "Ahmed Nabil",
+          "headline": "Backend developer at a fintech startup",
+          "avatarHue": 185,
+          "careerStage": "early_career",
+          "location": "Giza, Egypt",
+          "yearsExperience": 4,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": false,
+          "rating": 0
+        },
+        "usr_h6001zzrm0ta": {
+          "userId": "usr_h6001zzrm0ta",
+          "name": "Mahmoud Fahmy",
+          "headline": "Retired production manager · 35 years in manufacturing",
+          "avatarHue": 9,
+          "careerStage": "retired",
+          "location": "Alexandria, Egypt",
+          "yearsExperience": 35,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": true,
+          "rating": 0
+        }
+      }
+    }
+  },
+  "messaging.open": {
+    "method": "POST",
+    "path": "/conversations",
+    "body": {
+      "userId": "usr_vc7ie1kshd5p"
+    },
+    "status": 201,
+    "data": {
+      "conversation": {
+        "key": "direct:usr_fvg7gg8n9mmz:usr_vc7ie1kshd5p",
+        "context": null,
+        "createdAt": "2026-12-21T22:21:21.201Z",
+        "id": "cnv_75m7snn6svog",
+        "kind": "direct",
+        "participantIds": [
+          "usr_fvg7gg8n9mmz",
+          "usr_vc7ie1kshd5p"
+        ],
+        "unread": {
+          "usr_vc7ie1kshd5p": 0
+        },
+        "updatedAt": "2026-12-21T22:24:07.061Z",
+        "lastMessage": {
+          "body": "Laila, this message arrived through long polling, no reload needed!",
+          "senderId": "usr_fvg7gg8n9mmz",
+          "createdAt": "2026-12-21T22:24:07.061Z"
+        }
+      },
+      "people": {
+        "usr_fvg7gg8n9mmz": {
+          "userId": "usr_fvg7gg8n9mmz",
+          "name": "Ahmed Nabil",
+          "headline": "Backend developer at a fintech startup",
+          "avatarHue": 185,
+          "careerStage": "early_career",
+          "location": "Giza, Egypt",
+          "yearsExperience": 4,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": false,
+          "rating": 0
+        },
+        "usr_vc7ie1kshd5p": {
+          "userId": "usr_vc7ie1kshd5p",
+          "name": "Laila Mostafa",
+          "headline": "Computer science student · AI & Python",
+          "avatarHue": 156,
+          "careerStage": "student",
+          "location": "Cairo, Egypt",
+          "yearsExperience": 1,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": true,
+          "rating": 0
+        }
+      }
+    }
+  },
+  "messaging.send": {
+    "method": "POST",
+    "path": "/conversations/cnv_75m7snn6svog/messages",
+    "body": {
+      "body": "Hi Laila, are you free on Saturday?",
+      "clientId": "c-doc-1797892108800"
+    },
+    "status": 201,
+    "data": {
+      "id": "msg_59qg8pb5z1uu",
+      "conversationId": "cnv_75m7snn6svog",
+      "senderId": "usr_fvg7gg8n9mmz",
+      "body": "Hi Laila, are you free on Saturday?",
+      "clientId": "c-doc-1797892108800",
+      "createdAt": "2026-12-21T22:28:28.806Z"
+    }
+  },
+  "messaging.poll": {
+    "method": "GET",
+    "path": "/conversations/cnv_75m7snn6svog/poll?after=2026-12-21T22:28:27.598Z",
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "id": "msg_59qg8pb5z1uu",
+          "conversationId": "cnv_75m7snn6svog",
+          "senderId": "usr_fvg7gg8n9mmz",
+          "body": "Hi Laila, are you free on Saturday?",
+          "clientId": "c-doc-1797892108800",
+          "createdAt": "2026-12-21T22:28:28.806Z"
+        }
+      ],
+      "cursor": "2026-12-21T22:28:28.806Z",
+      "timedOut": false
+    }
+  },
+  "messaging.unread": {
+    "method": "GET",
+    "path": "/conversations/unread",
+    "body": null,
+    "status": 200,
+    "data": {
+      "total": 2,
+      "conversations": 2
+    }
+  },
+  "messaging.list": {
+    "method": "GET",
+    "path": "/conversations",
+    "body": null,
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "key": "direct:usr_fvg7gg8n9mmz:usr_vc7ie1kshd5p",
+          "context": null,
+          "createdAt": "2026-12-21T22:21:21.201Z",
+          "id": "cnv_75m7snn6svog",
+          "kind": "direct",
+          "participantIds": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "unread": {
+            "usr_vc7ie1kshd5p": 1
+          },
+          "updatedAt": "2026-12-21T22:28:28.806Z",
+          "lastMessage": {
+            "body": "Hi Laila, are you free on Saturday?",
+            "senderId": "usr_fvg7gg8n9mmz",
+            "createdAt": "2026-12-21T22:28:28.806Z"
+          },
+          "unreadCount": 1
+        },
+        {
+          "key": "direct:usr_vc7ie1kshd5p:usr_xegqot25bwf6",
+          "context": null,
+          "createdAt": "2026-12-21T21:49:40.295Z",
+          "id": "cnv_kf354mbeadj4",
+          "kind": "direct",
+          "participantIds": [
+            "usr_vc7ie1kshd5p",
+            "usr_xegqot25bwf6"
+          ],
+          "unread": {
+            "usr_vc7ie1kshd5p": 1
+          },
+          "updatedAt": "2026-12-21T21:49:43.329Z",
+          "lastMessage": {
+            "body": "hello via long polling",
+            "senderId": "usr_xegqot25bwf6",
+            "createdAt": "2026-12-21T21:49:43.329Z"
+          },
+          "unreadCount": 1
+        }
+      ],
+      "people": {
+        "usr_fvg7gg8n9mmz": {
+          "userId": "usr_fvg7gg8n9mmz",
+          "name": "Ahmed Nabil",
+          "headline": "Backend developer at a fintech startup",
+          "avatarHue": 185,
+          "careerStage": "early_career",
+          "location": "Giza, Egypt",
+          "yearsExperience": 4,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": false,
+          "rating": 0
+        },
+        "usr_vc7ie1kshd5p": {
+          "userId": "usr_vc7ie1kshd5p",
+          "name": "Laila Mostafa",
+          "headline": "Computer science student · AI & Python",
+          "avatarHue": 156,
+          "careerStage": "student",
+          "location": "Cairo, Egypt",
+          "yearsExperience": 1,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": true,
+          "rating": 0
+        },
+        "usr_xegqot25bwf6": {
+          "userId": "usr_xegqot25bwf6",
+          "name": "Http Mode",
+          "headline": "",
+          "avatarHue": 358,
+          "careerStage": "early_career",
+          "location": "",
+          "yearsExperience": 0,
+          "languages": [
+            "English"
+          ],
+          "mentor": false,
+          "rating": 0
+        }
+      }
+    }
+  },
+  "ai.status": {
+    "method": "GET",
+    "path": "/ai/status",
+    "body": null,
+    "status": 200,
+    "data": {
+      "enabled": false,
+      "model": "claude-opus-5-5",
+      "dailyLimitPerUser": 8,
+      "budgetUsd": 1.8,
+      "spentUsd": 0,
+      "remainingUsd": 1.8,
+      "calls": 0,
+      "byTask": [],
+      "available": false
+    }
+  },
+  "ai.learning": {
+    "method": "POST",
+    "path": "/ai/learning-path",
+    "body": {
+      "goal": "Become a junior data analyst",
+      "interests": [
+        "python",
+        "excel"
+      ]
+    },
+    "status": 200,
+    "data": {
+      "source": "offline",
+      "result": {
+        "summary": "A starter data path based on your goal. Ask a mentor to refine it for you.",
+        "steps": [
+          {
+            "skill": "Spreadsheet modelling",
+            "why": "A common next step on the data path.",
+            "level": "beginner"
+          },
+          {
+            "skill": "SQL",
+            "why": "A common next step on the data path.",
+            "level": "beginner"
+          },
+          {
+            "skill": "Python for data analysis",
+            "why": "A common next step on the data path.",
+            "level": "intermediate"
+          },
+          {
+            "skill": "Statistics fundamentals",
+            "why": "A common next step on the data path.",
+            "level": "intermediate"
+          },
+          {
+            "skill": "Data visualisation",
+            "why": "A common next step on the data path.",
+            "level": "advanced"
+          }
+        ]
+      },
+      "notice": "AI is not configured on this server, these are automatic suggestions."
+    }
+  },
+  "notification.list": {
+    "method": "GET",
+    "path": "/notifications?limit=2",
+    "body": null,
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "id": "ntf_qjb0rss17414",
+          "userId": "usr_vc7ie1kshd5p",
+          "type": "exchange",
+          "title": "Ahmed Nabil wants to learn Python for beginners",
+          "body": "Credits are already reserved for this session.",
+          "link": "/exchanges/exc_udgvqlamis8u",
+          "actorName": "Ahmed Nabil",
+          "read": false,
+          "createdAt": "2026-12-21T22:24:08.197Z"
+        },
+        {
+          "id": "ntf_alt3m3752kmf",
+          "userId": "usr_vc7ie1kshd5p",
+          "type": "exchange",
+          "title": "Ahmed Nabil cancelled the Python for beginners session",
+          "body": "Any reserved credits were returned to the learner.",
+          "link": "/exchanges/exc_pzu3corg20s0",
+          "actorName": "Ahmed Nabil",
+          "read": false,
+          "createdAt": "2026-12-21T22:24:08.171Z"
+        }
+      ],
+      "unread": 25
+    }
+  },
+  "knowledge.list": {
+    "method": "GET",
+    "path": "/experiences?pageSize=1",
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "kind": "experience",
+          "title": "How I organised my first study group",
+          "field": "Education",
+          "industry": "",
+          "category": "Education & Teaching",
+          "summary": "Small weekly goals kept six students motivated for a whole term.",
+          "challenge": "Students joined with different levels and lost interest after two weeks.",
+          "lessons": "Give every session one small, visible goal and rotate who explains.",
+          "tags": [
+            "study",
+            "teaching"
+          ],
+          "media": [],
+          "id": "exp_orgal192o5bb",
+          "authorId": "usr_vc7ie1kshd5p",
+          "status": "published",
+          "views": 3,
+          "likeCount": 0,
+          "saveCount": 0,
+          "commentCount": 0,
+          "createdAt": "2026-12-21T22:21:56.293Z",
+          "updatedAt": "2026-12-21T22:21:56.293Z",
+          "liked": false
+        }
+      ],
+      "total": 65,
+      "page": 1,
+      "pageSize": 1,
+      "people": {
+        "usr_vc7ie1kshd5p": {
+          "userId": "usr_vc7ie1kshd5p",
+          "name": "Laila Mostafa",
+          "headline": "Computer science student · AI & Python",
+          "avatarHue": 156,
+          "careerStage": "student",
+          "location": "Cairo, Egypt",
+          "yearsExperience": 1,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": true,
+          "rating": 0
+        }
+      }
+    }
+  },
+  "knowledge.create": {
+    "method": "POST",
+    "path": "/experiences",
+    "body": {
+      "title": "How I organised my first study group",
+      "field": "Education",
+      "category": "Education & Teaching",
+      "summary": "Small weekly goals kept six students motivated for a whole term.",
+      "challenge": "Students joined with different levels and lost interest after two weeks.",
+      "approach": "We met every Thursday, each session had one small goal and a different student explained it.",
+      "lessons": "Give every session one small, visible goal and rotate who explains.",
+      "tags": [
+        "study",
+        "teaching"
+      ]
+    },
+    "status": 201,
+    "data": {
+      "kind": "experience",
+      "title": "How I organised my first study group",
+      "field": "Education",
+      "industry": "",
+      "category": "Education & Teaching",
+      "summary": "Small weekly goals kept six students motivated for a whole term.",
+      "situation": "",
+      "challenge": "Students joined with different levels and lost interest after two weeks.",
+      "approach": "We met every Thursday, each session had one small goal and a different student explained it.",
+      "lessons": "Give every session one small, visible goal and rotate who explains.",
+      "advice": "",
+      "tags": [
+        "study",
+        "teaching"
+      ],
+      "media": [],
+      "id": "exp_w3k5xeh6anap",
+      "authorId": "usr_vc7ie1kshd5p",
+      "status": "published",
+      "views": 0,
+      "likeCount": 0,
+      "saveCount": 0,
+      "commentCount": 0,
+      "createdAt": "2026-12-21T22:28:29.252Z",
+      "updatedAt": "2026-12-21T22:28:29.252Z",
+      "liked": false,
+      "saved": false
+    }
+  },
+  "knowledge.problems": {
+    "method": "GET",
+    "path": "/problems?pageSize=1",
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "title": "Too much scrap and inventory waste mxxu0t66",
+          "field": "Manufacturing",
+          "category": "Engineering & Manufacturing",
+          "context": "Small factory with three production lines and a tiny team.",
+          "challenge": "Scrap and inventory waste keep growing every month.",
+          "tried": "",
+          "helpNeeded": "Practical, low-cost first steps",
+          "urgency": "normal",
+          "tags": [
+            "scrap",
+            "quality"
+          ],
+          "id": "prb_2abirfyoki6n",
+          "authorId": "usr_3slxxbvb5vva",
+          "status": "solved",
+          "visibility": "published",
+          "views": 0,
+          "responseCount": 1,
+          "createdAt": "2026-12-21T22:13:57.819Z",
+          "updatedAt": "2026-12-21T22:13:57.850Z",
+          "acceptedResponseId": "rsp_99efxdunqofz"
+        }
+      ],
+      "total": 6,
+      "page": 1,
+      "pageSize": 1,
+      "people": {
+        "usr_3slxxbvb5vva": {
+          "userId": "usr_3slxxbvb5vva",
+          "name": "Ahmed Smoke",
+          "headline": "",
+          "avatarHue": 192,
+          "careerStage": "early_career",
+          "location": "",
+          "yearsExperience": 0,
+          "languages": [
+            "English"
+          ],
+          "mentor": false,
+          "rating": 0
+        }
+      }
+    }
+  },
+  "knowledge.report": {
+    "method": "POST",
+    "path": "/reports",
+    "body": {
+      "targetType": "experience",
+      "targetId": "exp_w3k5xeh6anap",
+      "reason": "spam",
+      "details": "Documentation example report"
+    },
+    "status": 201,
+    "data": {
+      "id": "rpt_pvymk4mkj7ek",
+      "status": "open"
+    }
+  },
+  "exchange.list": {
+    "method": "GET",
+    "path": "/exchanges",
+    "body": null,
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "id": "exc_udgvqlamis8u",
+          "type": "credit",
+          "status": "accepted",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_vc7ie1kshd5p",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "skill": {
+            "id": "skl_807svkjtd5sq",
+            "name": "Python for beginners",
+            "category": "Programming & Software"
+          },
+          "returnSkill": null,
+          "credits": 1,
+          "durationMinutes": 60,
+          "scheduledAt": null,
+          "format": "online",
+          "message": "Hi Laila, could you show me how to use AI tools for my reports?",
+          "confirmations": {},
+          "reviews": [],
+          "timeline": [
+            {
+              "at": "2026-12-21T22:24:08.186Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-21T22:24:16.466Z",
+              "by": "usr_vc7ie1kshd5p",
+              "action": "accepted"
+            }
+          ],
+          "createdAt": "2026-12-21T22:24:08.186Z",
+          "updatedAt": "2026-12-21T22:24:16.466Z",
+          "holdId": "hold_b4zv8jld9h2t"
+        },
+        {
+          "id": "exc_pzu3corg20s0",
+          "type": "credit",
+          "status": "cancelled",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_vc7ie1kshd5p",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "skill": {
+            "id": "skl_807svkjtd5sq",
+            "name": "Python for beginners",
+            "category": "Programming & Software"
+          },
+          "returnSkill": null,
+          "credits": 1,
+          "durationMinutes": 60,
+          "scheduledAt": null,
+          "format": "online",
+          "message": "Hi Laila, could you show me how to use AI tools for my reports?",
+          "confirmations": {},
+          "reviews": [],
+          "timeline": [
+            {
+              "at": "2026-12-21T22:22:59.399Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-21T22:24:08.167Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "cancelled"
+            }
+          ],
+          "createdAt": "2026-12-21T22:22:59.399Z",
+          "updatedAt": "2026-12-21T22:24:08.167Z",
+          "holdId": "hold_kqmf9scfm0jm"
+        },
+        {
+          "id": "exc_uxxz1x0yr7hk",
+          "type": "credit",
+          "status": "cancelled",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_vc7ie1kshd5p",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "skill": {
+            "id": "skl_807svkjtd5sq",
+            "name": "Python for beginners",
+            "category": "Programming & Software"
+          },
+          "returnSkill": null,
+          "credits": 1,
+          "durationMinutes": 60,
+          "scheduledAt": null,
+          "format": "online",
+          "message": "Hi Laila, could you show me how to use AI tools for my reports? (real-time test)",
+          "confirmations": {},
+          "reviews": [],
+          "timeline": [
+            {
+              "at": "2026-12-21T22:11:21.897Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-21T22:11:28.342Z",
+              "by": "usr_vc7ie1kshd5p",
+              "action": "accepted"
+            },
+            {
+              "at": "2026-12-21T22:22:59.379Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "cancelled"
+            }
+          ],
+          "createdAt": "2026-12-21T22:11:21.897Z",
+          "updatedAt": "2026-12-21T22:22:59.379Z",
+          "holdId": "hold_6kgavjyuz53b"
+        },
+        {
+          "id": "exc_x5kwhk2nv5iv",
+          "type": "credit",
+          "status": "cancelled",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_vc7ie1kshd5p",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "skill": {
+            "id": "skl_807svkjtd5sq",
+            "name": "Python for beginners",
+            "category": "Programming & Software"
+          },
+          "returnSkill": null,
+          "credits": 1,
+          "durationMinutes": 60,
+          "scheduledAt": null,
+          "format": "online",
+          "message": "Hi Laila, could you show me how to use AI tools for my reports? (real-time test)",
+          "confirmations": {},
+          "reviews": [],
+          "timeline": [
+            {
+              "at": "2026-12-21T22:10:54.245Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-21T22:11:21.866Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "cancelled"
+            }
+          ],
+          "createdAt": "2026-12-21T22:10:54.245Z",
+          "updatedAt": "2026-12-21T22:11:21.866Z",
+          "holdId": "hold_ayc4cofbstgw"
+        },
+        {
+          "id": "exc_i298t53nf1nz",
+          "type": "credit",
+          "status": "cancelled",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_vc7ie1kshd5p",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "skill": {
+            "id": "skl_807svkjtd5sq",
+            "name": "Python for beginners",
+            "category": "Programming & Software"
+          },
+          "returnSkill": null,
+          "credits": 1,
+          "durationMinutes": 60,
+          "scheduledAt": null,
+          "format": "online",
+          "message": "Hi Laila, could you show me how to use AI tools for my reports? (real-time test)",
+          "confirmations": {},
+          "reviews": [],
+          "timeline": [
+            {
+              "at": "2026-12-21T21:55:13.268Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-21T21:55:19.968Z",
+              "by": "usr_vc7ie1kshd5p",
+              "action": "accepted"
+            },
+            {
+              "at": "2026-12-21T22:10:54.169Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "cancelled"
+            }
+          ],
+          "createdAt": "2026-12-21T21:55:13.268Z",
+          "updatedAt": "2026-12-21T22:10:54.169Z",
+          "holdId": "hold_5lmx2l8vvzsh"
+        },
+        {
+          "id": "exc_4rcom2zz0cr6",
+          "type": "credit",
+          "status": "cancelled",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_vc7ie1kshd5p",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "skill": {
+            "id": "skl_807svkjtd5sq",
+            "name": "Python for beginners",
+            "category": "Programming & Software"
+          },
+          "returnSkill": null,
+          "credits": 1,
+          "durationMinutes": 60,
+          "scheduledAt": null,
+          "format": "online",
+          "message": "Hi Laila, could you show me how to use AI tools for my reports? (real-time test)",
+          "confirmations": {},
+          "reviews": [],
+          "timeline": [
+            {
+              "at": "2026-12-21T21:54:57.936Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-21T21:55:04.148Z",
+              "by": "usr_vc7ie1kshd5p",
+              "action": "accepted"
+            },
+            {
+              "at": "2026-12-21T21:55:13.249Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "cancelled"
+            }
+          ],
+          "createdAt": "2026-12-21T21:54:57.935Z",
+          "updatedAt": "2026-12-21T21:55:13.249Z",
+          "holdId": "hold_yn221jy6x3j7"
+        },
+        {
+          "id": "exc_4t4wywiyvc91",
+          "type": "credit",
+          "status": "cancelled",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_vc7ie1kshd5p",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_vc7ie1kshd5p"
+          ],
+          "skill": {
+            "id": "skl_807svkjtd5sq",
+            "name": "Python for beginners",
+            "category": "Programming & Software"
+          },
+          "returnSkill": null,
+          "credits": 1,
+          "durationMinutes": 60,
+          "scheduledAt": null,
+          "format": "online",
+          "message": "Hi Laila, could you show me how to use AI tools for my reports? (real-time test)",
+          "confirmations": {},
+          "reviews": [],
+          "timeline": [
+            {
+              "at": "2026-12-21T21:53:03.536Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-21T21:54:57.909Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "cancelled"
+            }
+          ],
+          "createdAt": "2026-12-21T21:53:03.536Z",
+          "updatedAt": "2026-12-21T21:54:57.909Z",
+          "holdId": "hold_30z1i1rgb8t1"
+        },
+        {
+          "id": "exc_xhl72sj1e4ww",
+          "type": "direct",
+          "status": "completed",
+          "requesterId": "usr_fvg7gg8n9mmz",
+          "providerId": "usr_7gtl89zrk6et",
+          "participants": [
+            "usr_fvg7gg8n9mmz",
+            "usr_7gtl89zrk6et"
+          ],
+          "skill": {
+            "id": "skl_giei4rfdlepb",
+            "name": "Graphic Design",
+            "category": "Design & Creative"
+          },
+          "returnSkill": {
+            "id": "skl_dgf1yg9fdsdk",
+            "name": "Python",
+            "category": "Programming & Software"
+          },
+          "credits": 0,
+          "durationMinutes": 60,
+          "scheduledAt": "2026-12-11T18:00:00.000Z",
+          "format": "online",
+          "message": "Hi Sara! I would love to learn logo design basics for my side project. In return I can help you automate your invoices with Python.",
+          "confirmations": {
+            "usr_7gtl89zrk6et": "2026-12-14T19:12:34.987Z",
+            "usr_fvg7gg8n9mmz": "2026-12-14T19:12:34.991Z"
+          },
+          "reviews": [
+            {
+              "fromId": "usr_fvg7gg8n9mmz",
+              "toId": "usr_7gtl89zrk6et",
+              "rating": 5,
+              "comment": "Sara explained design principles with real examples from her clients. I left with a logo draft!",
+              "createdAt": "2026-12-14T19:12:34.999Z"
+            },
+            {
+              "fromId": "usr_7gtl89zrk6et",
+              "toId": "usr_fvg7gg8n9mmz",
+              "rating": 5,
+              "comment": "Ahmed wrote a small script with me that generates my invoices. Patient and clear.",
+              "createdAt": "2026-12-14T19:12:35.004Z"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-12-14T19:12:34.973Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "requested"
+            },
+            {
+              "at": "2026-12-14T19:12:34.981Z",
+              "by": "usr_7gtl89zrk6et",
+              "action": "accepted"
+            },
+            {
+              "at": "2026-12-14T19:12:34.987Z",
+              "by": "usr_7gtl89zrk6et",
+              "action": "confirmed"
+            },
+            {
+              "at": "2026-12-14T19:12:34.991Z",
+              "by": "usr_fvg7gg8n9mmz",
+              "action": "confirmed"
+            },
+            {
+              "at": "2026-12-14T19:12:34.992Z",
+              "by": "system",
+              "action": "completed"
+            }
+          ],
+          "createdAt": "2026-12-14T19:12:34.973Z",
+          "updatedAt": "2026-12-14T19:12:35.004Z"
+        }
+      ],
+      "people": {
+        "usr_7gtl89zrk6et": {
+          "userId": "usr_7gtl89zrk6et",
+          "name": "Sara Adel",
+          "headline": "Freelance graphic & brand designer",
+          "avatarHue": 357,
+          "careerStage": "early_career",
+          "location": "Cairo, Egypt",
+          "yearsExperience": 6,
+          "languages": [
+            "Arabic",
+            "English",
+            "French"
+          ],
+          "mentor": false,
+          "rating": 0
+        },
+        "usr_fvg7gg8n9mmz": {
+          "userId": "usr_fvg7gg8n9mmz",
+          "name": "Ahmed Nabil",
+          "headline": "Backend developer at a fintech startup",
+          "avatarHue": 185,
+          "careerStage": "early_career",
+          "location": "Giza, Egypt",
+          "yearsExperience": 4,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": false,
+          "rating": 0
+        },
+        "usr_vc7ie1kshd5p": {
+          "userId": "usr_vc7ie1kshd5p",
+          "name": "Laila Mostafa",
+          "headline": "Computer science student · AI & Python",
+          "avatarHue": 156,
+          "careerStage": "student",
+          "location": "Cairo, Egypt",
+          "yearsExperience": 1,
+          "languages": [
+            "Arabic",
+            "English"
+          ],
+          "mentor": true,
+          "rating": 0
+        }
+      }
+    }
+  },
+  "exchange.status": {
+    "method": "GET",
+    "path": "/exchanges/exc_udgvqlamis8u/status",
+    "body": null,
+    "status": 200,
+    "data": {
+      "id": "exc_udgvqlamis8u",
+      "status": "accepted",
+      "updatedAt": "2026-12-21T22:24:16.466Z",
+      "confirmations": {},
+      "reviews": 0,
+      "version": "accepted|2026-12-21T22:24:16.466Z|0|0",
+      "pollAfterMs": 4000
+    }
+  },
+  "wallet.get": {
+    "method": "GET",
+    "path": "/wallet",
+    "body": null,
+    "status": 200,
+    "data": {
+      "userId": "usr_fvg7gg8n9mmz",
+      "balance": 2,
+      "createdAt": "2026-12-14T19:12:33.518Z",
+      "earned": 0,
+      "held": 1,
+      "spent": 0,
+      "updatedAt": "2026-12-21T22:24:08.191Z",
+      "available": 2,
+      "activeHolds": [
+        {
+          "id": "hold_b4zv8jld9h2t",
+          "payerId": "usr_fvg7gg8n9mmz",
+          "payeeId": "usr_vc7ie1kshd5p",
+          "amount": 1,
+          "status": "held",
+          "refType": "exchange",
+          "refId": "exc_udgvqlamis8u",
+          "idempotencyKey": "exchange-hold:exc_udgvqlamis8u",
+          "createdAt": "2026-12-21T22:24:08.192Z"
+        }
+      ]
+    }
+  },
+  "wallet.tx": {
+    "method": "GET",
+    "path": "/wallet/transactions?pageSize=2",
+    "body": null,
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "userId": "usr_fvg7gg8n9mmz",
+          "type": "hold",
+          "amount": -1,
+          "balanceAfter": 2,
+          "description": "Reserved for \"Python for beginners\" with Laila Mostafa",
+          "ref": {
+            "type": "exchange",
+            "id": "exc_udgvqlamis8u"
+          },
+          "counterpartyId": "usr_vc7ie1kshd5p",
+          "idempotencyKey": "hold:hold_b4zv8jld9h2t",
+          "id": "txn_9t1al5vbjz8e",
+          "createdAt": "2026-12-21T22:24:08.193Z"
+        },
+        {
+          "userId": "usr_fvg7gg8n9mmz",
+          "type": "refund",
+          "amount": 1,
+          "balanceAfter": 3,
+          "description": "Refund: Session cancelled",
+          "ref": {
+            "type": "exchange",
+            "id": "exc_pzu3corg20s0"
+          },
+          "counterpartyId": "usr_vc7ie1kshd5p",
+          "idempotencyKey": "refund:hold_kqmf9scfm0jm",
+          "id": "txn_xo7r3p8l98p5",
+          "createdAt": "2026-12-21T22:24:08.165Z"
+        }
+      ],
+      "total": 14,
+      "page": 1,
+      "pageSize": 2
+    }
+  },
+  "community.list": {
+    "method": "GET",
+    "path": "/communities?pageSize=1",
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "name": "Python Learning Community",
+          "tagline": "From first script to real projects, together",
+          "description": "A friendly place to learn Python at any age. Share small projects, ask questions without fear, and join weekly study sessions.",
+          "category": "Programming & Software",
+          "color": "teal",
+          "icon": "code",
+          "guidelines": "",
+          "id": "grp_axiaoi71vzjd",
+          "slug": "python-learning-community",
+          "ownerId": "usr_fvg7gg8n9mmz",
+          "memberCount": 5,
+          "postCount": 3,
+          "status": "active",
+          "createdAt": "2026-12-14T19:12:35.175Z",
+          "updatedAt": "2026-12-14T19:12:35.175Z",
+          "lastActivityAt": "2026-12-21T22:21:56.350Z",
+          "myRole": null,
+          "memberPreview": [
+            "usr_fvg7gg8n9mmz",
+            "usr_7gtl89zrk6et",
+            "usr_vc7ie1kshd5p",
+            "usr_21olt4ch65ga",
+            "usr_h6001zzrm0ta"
+          ]
+        },
+        {
+          "name": "Career Development Community",
+          "tagline": "First jobs, interviews and growing into leadership",
+          "description": "Graduates and experienced professionals sharing advice on CVs, interviews, promotions and changing careers.",
+          "category": "Career & Leadership",
+          "color": "indigo",
+          "icon": "compass",
+          "guidelines": "",
+          "id": "grp_0fz0v81goow6",
+          "slug": "career-development-community",
+          "ownerId": "usr_05p602zbgf9i",
+          "memberCount": 5,
+          "postCount": 0,
+          "status": "active",
+          "createdAt": "2026-12-14T19:12:35.197Z",
+          "updatedAt": "2026-12-14T19:12:35.197Z",
+          "lastActivityAt": "2026-12-14T19:12:35.197Z",
+          "myRole": null,
+          "memberPreview": [
+            "usr_05p602zbgf9i",
+            "usr_21olt4ch65ga",
+            "usr_wep0ykfkdb5l",
+            "usr_vc7ie1kshd5p",
+            "usr_fvg7gg8n9mmz"
+          ]
+        },
+        {
+          "name": "AI for Everyone",
+          "tagline": "Modern tools explained without jargon",
+          "description": "Learn to use AI assistants and digital tools for everyday work. Especially welcoming to people who think technology is not for them.",
+          "category": "Data & AI",
+          "color": "violet",
+          "icon": "brain",
+          "guidelines": "",
+          "id": "grp_9ed3w8devwcv",
+          "slug": "ai-for-everyone",
+          "ownerId": "usr_vc7ie1kshd5p",
+          "memberCount": 5,
+          "postCount": 1,
+          "status": "active",
+          "createdAt": "2026-12-14T19:12:35.202Z",
+          "updatedAt": "2026-12-14T19:12:35.202Z",
+          "lastActivityAt": "2026-12-14T19:12:35.311Z",
+          "myRole": null,
+          "memberPreview": [
+            "usr_vc7ie1kshd5p",
+            "usr_h6001zzrm0ta",
+            "usr_05p602zbgf9i",
+            "usr_6127c4ktgj2q",
+            "usr_7gtl89zrk6et"
+          ]
+        },
+        {
+          "name": "Factory Floor Wisdom",
+          "tagline": "Manufacturing knowledge across generations",
+          "description": "Experienced engineers and new graduates discussing quality, maintenance, lean and leadership on the shop floor.",
+          "category": "Engineering & Manufacturing",
+          "color": "amber",
+          "icon": "factory",
+          "guidelines": "",
+          "id": "grp_dlsvkvldbgqm",
+          "slug": "factory-floor-wisdom",
+          "ownerId": "usr_h6001zzrm0ta",
+          "memberCount": 4,
+          "postCount": 1,
+          "status": "active",
+          "createdAt": "2026-12-14T19:12:35.185Z",
+          "updatedAt": "2026-12-14T19:12:35.185Z",
+          "lastActivityAt": "2026-12-14T19:12:35.301Z",
+          "myRole": null,
+          "memberPreview": [
+            "usr_h6001zzrm0ta",
+            "usr_21olt4ch65ga",
+            "usr_vc7ie1kshd5p",
+            "usr_wep0ykfkdb5l"
+          ]
+        },
+        {
+          "name": "Small Business Owners Circle",
+          "tagline": "Practical help for people running real businesses",
+          "description": "Owners of shops, bakeries, clinics and workshops helping each other with suppliers, staff, pricing and marketing.",
+          "category": "Business & Entrepreneurship",
+          "color": "orange",
+          "icon": "briefcase",
+          "guidelines": "",
+          "id": "grp_uihfiivf1kir",
+          "slug": "small-business-owners-circle",
+          "ownerId": "usr_6127c4ktgj2q",
+          "memberCount": 4,
+          "postCount": 1,
+          "status": "active",
+          "createdAt": "2026-12-14T19:12:35.191Z",
+          "updatedAt": "2026-12-14T19:12:35.191Z",
+          "lastActivityAt": "2026-12-14T19:12:35.316Z",
+          "myRole": null,
+          "memberPreview": [
+            "usr_6127c4ktgj2q",
+            "usr_wep0ykfkdb5l",
+            "usr_7gtl89zrk6et",
+            "usr_h6001zzrm0ta"
+          ]
+        }
+      ]
+    }
+  },
+  "community.post": {
+    "method": "POST",
+    "path": "/communities/grp_axiaoi71vzjd/posts",
+    "body": {
+      "kind": "discussion",
+      "title": "Weekly study plan",
+      "body": "Who wants to practise loops together on Thursday evening?"
+    },
+    "status": 201,
+    "data": {
+      "id": "pst_7klglufpe1cb",
+      "groupId": "grp_axiaoi71vzjd",
+      "authorId": "usr_vc7ie1kshd5p",
+      "kind": "discussion",
+      "title": "Weekly study plan",
+      "body": "Who wants to practise loops together on Thursday evening?",
+      "attendees": [],
+      "replies": [],
+      "replyCount": 0,
+      "pinned": false,
+      "createdAt": "2026-12-21T22:28:29.300Z",
+      "updatedAt": "2026-12-21T22:28:29.300Z",
+      "attending": false
+    }
+  },
+  "health": {
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "data": {
+      "gateway": "up",
+      "status": "healthy",
+      "services": [
+        {
+          "service": "profile-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 6
+        },
+        {
+          "service": "exchange-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 7
+        },
+        {
+          "service": "wallet-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 6
+        },
+        {
+          "service": "mentorship-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 7
+        },
+        {
+          "service": "community-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 7
+        },
+        {
+          "service": "messaging-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 7
+        },
+        {
+          "service": "notification-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 7
+        },
+        {
+          "service": "auth-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 6
+        },
+        {
+          "service": "knowledge-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 6
+        },
+        {
+          "service": "ai-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 6
+        },
+        {
+          "service": "media-service",
+          "transport": "http",
+          "status": "up",
+          "latencyMs": 7
+        }
+      ],
+      "time": "2026-12-21T22:28:29.314Z"
+    }
+  },
+  "pipe.error": {
+    "method": "POST",
+    "path": "/conversations/cnv_75m7snn6svog/messages",
+    "body": {
+      "body": "   "
+    },
+    "status": 400,
+    "data": {
+      "statusCode": 400,
+      "message": "body: Message cannot be empty"
+    }
+  },
+  "guard.error": {
+    "method": "GET",
+    "path": "/conversations",
+    "body": null,
+    "status": 401,
+    "data": {
+      "statusCode": 401,
+      "message": "Please sign in to continue"
+    }
+  }
+}

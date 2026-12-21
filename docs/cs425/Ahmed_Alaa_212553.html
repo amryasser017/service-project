@@ -1,0 +1,1028 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ahmed Alaa — CS425</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: Inter, 'Segoe UI', Helvetica, Arial, sans-serif; color: #13201f; font-size: 10.5pt; line-height: 1.5; }
+h1 { font-family: Georgia, serif; font-weight: 500; font-size: 22pt; color: #0f463f; margin: 0 0 6px; }
+h2 { font-family: Georgia, serif; font-weight: 500; font-size: 16pt; color: #0f463f; border-bottom: 2px solid #d5ede7; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; }
+h2:not(:first-of-type) { page-break-before: always; }
+h3 { font-size: 12pt; color: #156c5f; margin-top: 18px; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 8.6pt; page-break-inside: auto; }
+th, td { border: 1px solid #cfd8d5; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #eef7f5; } tr { page-break-inside: avoid; }
+code { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 8.4pt; background: #f2f4f3; padding: 0 3px; border-radius: 3px; word-break: break-word; }
+pre { background: #13201f; color: #e8efe9; padding: 9px 11px; border-radius: 6px; font-size: 8pt; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; }
+img { max-width: 100%; border: 1px solid #dde3e1; border-radius: 6px; margin: 6px 0; page-break-inside: avoid; }
+p { margin: 6px 0; }
+</style></head><body><h1>SkillBridge — Ahmed Alaa (212553)</h1>
+<p><strong>Course:</strong> CS425 Service-Oriented Computing · <strong>Team:</strong> Amr Yasser (242537), Shady Hany (245331), Ahmed Alaa (212553)<br />
+<strong>Repository:</strong> https://github.com/amryasser017/service-project · <strong>My services:</strong> exchange-service, wallet-service, community-service<br />
+<strong>Web app:</strong> <em>(added after deployment)</em> · <strong>API Gateway:</strong> <em>(added after deployment)</em></p>
+<p>SkillBridge is a skill-exchange, mentorship and experience-sharing platform built as a
+service-oriented system: a Next.js web app, one API Gateway and eleven NestJS microservices, each
+with its own MongoDB database. The team shares the <strong>Next.js frontend, the API Gateway and the
+Authentication Service</strong>; every member owns their own microservices, real-time feature and pages.</p>
+<h2>1. Overview of my microservices</h2>
+<p>I own three NestJS microservices, each deployed as its own Vercel project with its own MongoDB database.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Responsibility</th>
+<th>Database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>exchange-service</strong></td>
+<td>Skill exchanges between members: request (paid with credits or as a direct skill swap), accept/decline, cancel, both-sided confirmation, disputes and admin resolution, reviews, plus a small <strong>status endpoint for short polling</strong>.</td>
+<td><code>exchange_db</code></td>
+</tr>
+<tr>
+<td><strong>wallet-service</strong></td>
+<td>Time-credits: accounts, starter credits, escrow holds for open exchanges, capture/release, contribution rewards, an append-only transaction ledger and admin adjustments. Idempotent operations (safe to retry).</td>
+<td><code>wallet_db</code></td>
+</tr>
+<tr>
+<td><strong>community-service</strong></td>
+<td>Learning communities: groups with roles (owner, moderator, member), posts (discussion, resource, live session, project), replies and RSVPs.</td>
+<td><code>community_db</code></td>
+</tr>
+</tbody>
+</table>
+<p>All three are reached by the gateway with message patterns (<code>exchange.*</code>, <code>wallet.*</code>, <code>community.*</code>); wallet-service also offers gRPC <code>GetBalance</code> in the long-running deployment.</p>
+<h2>2. Architecture diagram</h2>
+<p><img alt="Architecture of Ahmed Alaa's services" src="diagrams/architecture-ahmed.png" /></p>
+<p>Green: my services and their own databases. Blue (dashed): teammates' services I integrate with. Purple: my real-time path. The browser and the Next.js server only talk to the API Gateway. On Vercel the services exchange message patterns over HTTPS (<code>POST /_rpc</code>) and events as webhooks (<code>POST /_events</code>); locally the same handlers run over TCP and Redis.</p>
+<h2>3. API endpoints</h2>
+<p>All public paths go through the API Gateway. Every route except the public read routes needs <code>Authorization: Bearer &lt;JWT&gt;</code>. Errors always look like <code>{"statusCode": 400, "message": "…"}</code>.</p>
+<h3>exchange-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/exchanges</code></td>
+<td>My exchanges</td>
+<td><code>?status=</code> → <code>{items[], people}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/exchanges/:id/status</code></td>
+<td><strong>Short polling</strong> status snapshot</td>
+<td>→ <code>{status, updatedAt, version, pollAfterMs:4000}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/exchanges/:id</code></td>
+<td>One exchange with timeline</td>
+<td>→ <code>{exchange, people}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/exchanges</code></td>
+<td>Request an exchange (CreateExchangeDto)</td>
+<td><code>{"providerId","skillId","type":"credit","durationMinutes":60,"format":"online","message"}</code> → exchange (credits held)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/exchanges/:id/respond</code></td>
+<td>Accept / decline (RespondExchangeDto)</td>
+<td><code>{"accept":true}</code> → exchange</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/exchanges/:id/cancel</code></td>
+<td>Cancel (CancelExchangeDto)</td>
+<td><code>{"reason":"…"}</code> → exchange (credits released)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/exchanges/:id/confirm</code></td>
+<td>Confirm the session happened</td>
+<td>→ exchange (<code>completed</code> when both confirm; credits captured)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/exchanges/:id/dispute</code></td>
+<td>Open a dispute (DisputeExchangeDto)</td>
+<td><code>{"reason":"15+ chars"}</code> → exchange</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/exchanges/:id/review</code></td>
+<td>Review the other member (ReviewExchangeDto)</td>
+<td><code>{"rating":5,"comment":"…"}</code> → exchange</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/exchanges/:id/resolve</code></td>
+<td>Admin resolves a dispute</td>
+<td><code>{"outcome":"refund_learner","note":"…"}</code> → exchange</td>
+</tr>
+</tbody>
+</table>
+<h3>wallet-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/wallet</code></td>
+<td>My balance (short-polled every 5 s)</td>
+<td>→ <code>{userId, balance, held, earned, spent, activeHolds[]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/wallet/transactions</code></td>
+<td>My ledger</td>
+<td><code>?page=1&amp;pageSize=15</code> → <code>{items[], total}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/wallet/balance</code></td>
+<td>Balance only (gRPC GetBalance locally, <code>wallet.get</code> on Vercel)</td>
+<td>→ <code>{balance, held, earned, spent}</code></td>
+</tr>
+<tr>
+<td>internal</td>
+<td><code>wallet.hold / capture / release</code></td>
+<td>Escrow used by exchange-service (HoldCreditsDto, SettleHoldDto)</td>
+<td><code>{"payerId","payeeId","amount","refId","idempotencyKey"}</code> → hold</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/wallet/adjust</code></td>
+<td>Admin adjustment (AdjustBalanceDto)</td>
+<td><code>{"userId","amount":5,"reason":"…"}</code> → account</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/ledger</code></td>
+<td>Admin ledger</td>
+<td>→ <code>{items[], total}</code></td>
+</tr>
+</tbody>
+</table>
+<h3>community-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/communities</code></td>
+<td>List communities</td>
+<td><code>?q=&amp;category=</code> → <code>{items[], total}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/communities/mine</code></td>
+<td>Communities I joined</td>
+<td>→ <code>{items[]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/communities/:idOrSlug</code></td>
+<td>Community with posts</td>
+<td>→ <code>{group, posts[], people}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/communities</code></td>
+<td>Create (CreateCommunityDto)</td>
+<td><code>{"name","tagline","description","category","color"}</code> → group</td>
+</tr>
+<tr>
+<td>PATCH / DELETE</td>
+<td><code>/communities/:id</code></td>
+<td>Edit / remove (owner)</td>
+<td>→ group / <code>{"removed":true}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/communities/:id/join</code></td>
+<td>Join</td>
+<td>→ group (<code>myRole:"member"</code>)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/communities/:id/leave</code></td>
+<td>Leave</td>
+<td>→ group</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/communities/:id/posts</code></td>
+<td>Post (CreatePostDto)</td>
+<td><code>{"kind":"discussion","title","body"}</code> → post</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/communities/posts/:postId/replies</code></td>
+<td>Reply</td>
+<td><code>{"body":"…"}</code> → post</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/communities/posts/:postId/rsvp</code></td>
+<td>RSVP to a live session</td>
+<td>→ post (<code>attending:true</code>)</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/communities/posts/:postId</code></td>
+<td>Delete a post</td>
+<td>→ <code>{"removed":true}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Internal message patterns</strong> (gateway/services → my services): <code>exchange.create/list/get/status/respond/cancel/confirm/dispute/review</code>, <code>exchange.admin.resolve/list</code>, <code>wallet.get/transactions/hold/capture/release</code>, <code>wallet.admin.adjust/ledger</code>, <code>community.groups.list/get/create/update/remove/join/leave/mine</code>, <code>community.posts.list/create/reply/rsvp/remove</code></p>
+<h3>Full examples (recorded from the running system)</h3>
+<p><strong>GET /exchanges/exc_udgvqlamis8u/status</strong></p>
+<pre><code class="language-http">GET /exchanges/exc_udgvqlamis8u/status
+Authorization: Bearer &lt;JWT&gt;
+</code></pre>
+<p>Response <code>200</code>:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;exc_udgvqlamis8u&quot;,
+  &quot;status&quot;: &quot;accepted&quot;,
+  &quot;updatedAt&quot;: &quot;2026-12-21T22:24:16.466Z&quot;,
+  &quot;confirmations&quot;: {},
+  &quot;reviews&quot;: 0,
+  &quot;version&quot;: &quot;accepted|2026-12-21T22:24:16.466Z|0|0&quot;,
+  &quot;pollAfterMs&quot;: 4000
+}
+</code></pre>
+<p><strong>GET /wallet</strong></p>
+<pre><code class="language-http">GET /wallet
+Authorization: Bearer &lt;JWT&gt;
+</code></pre>
+<p>Response <code>200</code>:</p>
+<pre><code class="language-json">{
+  &quot;userId&quot;: &quot;usr_fvg7gg8n9mmz&quot;,
+  &quot;balance&quot;: 2,
+  &quot;createdAt&quot;: &quot;2026-12-14T19:12:33.518Z&quot;,
+  &quot;earned&quot;: 0,
+  &quot;held&quot;: 1,
+  &quot;spent&quot;: 0,
+  &quot;updatedAt&quot;: &quot;2026-12-21T22:24:08.191Z&quot;,
+  &quot;available&quot;: 2,
+  &quot;activeHolds&quot;: [
+    {
+      &quot;id&quot;: &quot;hold_b4zv8jld9h2t&quot;,
+      &quot;payerId&quot;: &quot;usr_fvg7gg8n9mmz&quot;,
+      &quot;payeeId&quot;: &quot;usr_vc7ie1kshd5p&quot;,
+      &quot;amount&quot;: 1,
+      &quot;status&quot;: &quot;held&quot;,
+      &quot;refType&quot;: &quot;exchange&quot;,
+      &quot;refId&quot;: &quot;exc_udgvqlamis8u&quot;,
+      &quot;idempotencyKey&quot;: &quot;exchange-hold:exc_udgvqlamis8u&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-21T22:24:08.192Z&quot;
+    }
+  ]
+}
+</code></pre>
+<p><strong>POST /communities/grp_axiaoi71vzjd/posts</strong></p>
+<pre><code class="language-http">POST /communities/grp_axiaoi71vzjd/posts
+Authorization: Bearer &lt;JWT&gt;
+{
+  &quot;kind&quot;: &quot;discussion&quot;,
+  &quot;title&quot;: &quot;Weekly study plan&quot;,
+  &quot;body&quot;: &quot;Who wants to practise loops together on Thursday evening?&quot;
+}
+</code></pre>
+<p>Response <code>201</code>:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;pst_7klglufpe1cb&quot;,
+  &quot;groupId&quot;: &quot;grp_axiaoi71vzjd&quot;,
+  &quot;authorId&quot;: &quot;usr_vc7ie1kshd5p&quot;,
+  &quot;kind&quot;: &quot;discussion&quot;,
+  &quot;title&quot;: &quot;Weekly study plan&quot;,
+  &quot;body&quot;: &quot;Who wants to practise loops together on Thursday evening?&quot;,
+  &quot;attendees&quot;: [],
+  &quot;replies&quot;: [],
+  &quot;replyCount&quot;: 0,
+  &quot;pinned&quot;: false,
+  &quot;…&quot;: &quot;3 more fields&quot;
+}
+</code></pre>
+<h2>4. Database schemas</h2>
+<p>Each service owns its database; no other service reads it directly (database-per-service). Documents use string ids (<code>usr_…</code>, <code>msg_…</code>) instead of exposing MongoDB <code>_id</code>.</p>
+<p><em>Database <code>exchange_db</code></em></p>
+<p><strong>Collection <code>exchanges</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>unique</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>enum</td>
+<td>credit · direct</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>pending · accepted · declined · cancelled · completed · disputed · resolved</td>
+</tr>
+<tr>
+<td><code>requesterId, providerId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>participants</code></td>
+<td>string[]</td>
+<td>index {participants, updatedAt}</td>
+</tr>
+<tr>
+<td><code>skill, returnSkill</code></td>
+<td>object</td>
+<td>{id, name, category} copied from profile-service</td>
+</tr>
+<tr>
+<td><code>credits</code></td>
+<td>number</td>
+<td>1 per started hour</td>
+</tr>
+<tr>
+<td><code>holdId</code></td>
+<td>string?</td>
+<td>wallet hold</td>
+</tr>
+<tr>
+<td><code>durationMinutes, scheduledAt, format, message</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>confirmations</code></td>
+<td>map</td>
+<td>userId → ISO date</td>
+</tr>
+<tr>
+<td><code>reviews[]</code></td>
+<td>object[]</td>
+<td>{fromId, toId, rating, comment, createdAt}</td>
+</tr>
+<tr>
+<td><code>dispute</code></td>
+<td>object?</td>
+<td>{byId, reason, outcome, note, resolvedBy}</td>
+</tr>
+<tr>
+<td><code>timeline[]</code></td>
+<td>object[]</td>
+<td>{at, by, action, note}</td>
+</tr>
+<tr>
+<td><code>createdAt, updatedAt</code></td>
+<td>ISO date</td>
+<td><code>updatedAt</code> is part of the short-polling version</td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>wallet_db</code></em></p>
+<p><strong>Collection <code>accounts</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>userId</code></td>
+<td>string</td>
+<td>unique</td>
+</tr>
+<tr>
+<td><code>balance, held, earned, spent</code></td>
+<td>number</td>
+<td>balance never below 0 (conditional update)</td>
+</tr>
+<tr>
+<td><code>createdAt, updatedAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>wallet_db</code></em></p>
+<p><strong>Collection <code>holds</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>payerId, payeeId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>held · captured · released</td>
+</tr>
+<tr>
+<td><code>refType, refId</code></td>
+<td>string</td>
+<td>e.g. exchange id</td>
+</tr>
+<tr>
+<td><code>idempotencyKey</code></td>
+<td>string</td>
+<td>unique: a retried hold is not taken twice</td>
+</tr>
+<tr>
+<td><code>reason, settledAt</code></td>
+<td>string?</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>wallet_db</code></em></p>
+<p><strong>Collection <code>transactions</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, userId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>enum</td>
+<td>welcome · hold · refund · earn · settled · contribution · admin_adjustment</td>
+</tr>
+<tr>
+<td><code>amount, balanceAfter</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td>object?</td>
+<td>{type, id}</td>
+</tr>
+<tr>
+<td><code>counterpartyId</code></td>
+<td>string?</td>
+<td></td>
+</tr>
+<tr>
+<td><code>idempotencyKey</code></td>
+<td>string?</td>
+<td>unique sparse</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>community_db</code></em></p>
+<p><strong>Collection <code>groups</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, slug</code></td>
+<td>string</td>
+<td>slug unique</td>
+</tr>
+<tr>
+<td><code>name, tagline, description, category, color, icon, guidelines</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ownerId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>members[]</code></td>
+<td>object[]</td>
+<td>{userId, role: owner · moderator · member, joinedAt}</td>
+</tr>
+<tr>
+<td><code>memberCount, postCount</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>active · archived</td>
+</tr>
+<tr>
+<td><code>lastActivityAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>community_db</code></em></p>
+<p><strong>Collection <code>posts</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, groupId, authorId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>enum</td>
+<td>discussion · resource · session · project</td>
+</tr>
+<tr>
+<td><code>title, body, link</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eventAt</code></td>
+<td>ISO date?</td>
+<td>live sessions</td>
+</tr>
+<tr>
+<td><code>attendees</code></td>
+<td>string[]</td>
+<td>RSVPs</td>
+</tr>
+<tr>
+<td><code>replies[]</code></td>
+<td>object[]</td>
+<td>{id, authorId, body, createdAt}</td>
+</tr>
+<tr>
+<td><code>replyCount</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pinned</code></td>
+<td>boolean</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>5. Real-time feature — HTTP short polling</h2>
+<p><strong>Method:</strong> HTTP short polling</p>
+<p><strong>Why this method</strong></p>
+<p>An exchange changes state only a few times in its life (accepted, confirmed, completed …) and a wallet
+balance changes rarely, so a delay of a few seconds is fine. Short polling is the simplest method that is
+reliable everywhere: each check is an ordinary, short, cacheable request that fits serverless functions
+perfectly (no connection is held open). To keep it cheap, the status endpoint returns a tiny snapshot with
+a <strong>version</strong> string; the page re-downloads the full exchange only when the version changes. Polling also pauses
+while the tab is hidden.</p>
+<p><strong>Event flow</strong></p>
+<ol>
+<li>The member opens an exchange (<code>/exchanges/[id]</code>, CSR) — the page loads the full exchange once.</li>
+<li>Every <strong>4 s</strong> (<code>usePolling</code> hook in <code>apps/client/lib/hooks.ts</code>) it calls <code>GET /exchanges/:id/status</code>.</li>
+<li>The gateway forwards <code>exchange.status</code> to exchange-service, which checks the user takes part and answers
+   <code>{status, updatedAt, version:"pending|2026-…|0|0", pollAfterMs:4000}</code>.</li>
+<li>The other member accepts (<code>POST /exchanges/:id/respond</code>) → exchange-service updates the document (<code>updatedAt</code>).</li>
+<li>The next poll returns a different <code>version</code> → the page shows "This exchange was updated: accepted", reloads the
+   exchange and the wallet balance. The header shows "Live status · checked 22:10:57".</li>
+<li>The wallet page polls <code>GET /wallet</code> every <strong>5 s</strong>, so credits earned from a completed exchange appear without reload.</li>
+</ol>
+<p><img alt="HTTP short polling in action" src="screenshots/ahmed-csr-exchange-shortpoll.jpg" /></p>
+<p><strong>How to test it</strong></p>
+<ul>
+<li>Open an exchange you requested; in another browser sign in as the teacher and accept it. Within ≤4 s the first
+  browser shows the toast and the new status. The <em>Live status · checked hh:mm:ss</em> label changes every 4 s.</li>
+<li>With curl, repeat the call and watch <code>version</code> change after the other member acts:</li>
+</ul>
+<pre><code class="language-bash">watch -n 4 'curl -s -H &quot;Authorization: Bearer $TOKEN&quot; $API/exchanges/$EXID/status'
+</code></pre>
+<ul>
+<li>Automated: the browser test measured the update <strong>4.3 s</strong> after the other member accepted.</li>
+</ul>
+<p><strong>Code:</strong> <code>apps/services/exchange-service/src/exchange/exchange.service.ts</code> (<code>status</code>), <code>exchange.controller.ts</code> (<code>EXCHANGE.status</code>); gateway <code>apps/api-gateway/src/routes/exchange.routes.ts</code> (<code>GET exchanges/:id/status</code>); client <code>apps/client/lib/hooks.ts</code> (<code>usePolling</code>), <code>app/exchanges/[id]/page.tsx</code>, <code>app/wallet/page.tsx</code>.</p>
+<p>The team uses three different methods: long polling (Amr), Server-Sent Events (Shady), short polling (Ahmed).</p>
+<h2>6. Next.js pages and rendering methods</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Method</th>
+<th>How it is built</th>
+<th>Why this method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/wallet · /exchanges/[id]</code></td>
+<td><strong>CSR</strong></td>
+<td><code>'use client'</code>; data fetched in the browser with the member's JWT; short polling with <code>usePolling</code></td>
+<td>Private, per-user data behind login that must refresh by itself</td>
+</tr>
+<tr>
+<td><code>/explore/communities/[slug]</code></td>
+<td><strong>SSR</strong></td>
+<td><code>dynamic = "force-dynamic"</code>, server <code>fetch(…, {cache:"no-store"})</code> to <code>/communities/:slug</code></td>
+<td>Member count and newest posts must be current; public and indexable</td>
+</tr>
+<tr>
+<td><code>/explore/communities</code></td>
+<td><strong>ISR</strong></td>
+<td><code>revalidate = 60</code> + <code>fetch(…, {next:{revalidate:60}})</code></td>
+<td>Same for everyone, changes rarely: static speed, refreshed each minute</td>
+</tr>
+<tr>
+<td><code>/guides/credits</code></td>
+<td><strong>SSG</strong></td>
+<td><code>generateStaticParams()</code> + <code>force-static</code></td>
+<td>Explains the credit rules; changes only with a deployment</td>
+</tr>
+</tbody>
+</table>
+<p>Every server-rendered page shows a badge with its method and generation time. The build output confirms the methods: <code>ƒ</code> dynamic (SSR), <code>○ … 1m</code> revalidated static (ISR), <code>●</code> generated with <code>generateStaticParams</code> (SSG).</p>
+<p><img alt="ahmed-csr-exchange-shortpoll" src="screenshots/ahmed-csr-exchange-shortpoll.jpg" /></p>
+<p><img alt="ahmed-csr-wallet" src="screenshots/ahmed-csr-wallet.jpg" /></p>
+<p><img alt="ahmed-ssr-community" src="screenshots/ahmed-ssr-community.jpg" /></p>
+<p><img alt="ahmed-isr-communities" src="screenshots/ahmed-isr-communities.jpg" /></p>
+<p><img alt="ahmed-ssg-guide" src="screenshots/ahmed-ssg-guide.jpg" /></p>
+<h2>7. NestJS building blocks — where each one is used</h2>
+<h3>exchange-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/exchange-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/exchange-service/src/exchange/exchange.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/exchange-service/src/exchange/exchange.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>CreateExchangeDto</code>, <code>RespondExchangeDto</code>, <code>CancelExchangeDto</code>, <code>DisputeExchangeDto</code>, <code>ReviewExchangeDto</code> (in <code>apps/services/exchange-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>)</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>ActorGuard</code> on every member handler</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/exchange-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<h3>wallet-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/wallet-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/wallet-service/src/wallet/wallet.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/wallet-service/src/wallet/wallet.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>HoldCreditsDto</code>, <code>SettleHoldDto</code>, <code>AdjustBalanceDto</code> (in <code>apps/services/wallet-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>)</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>ActorGuard</code> on get/transactions/adjust/ledger (+ <code>requireAdmin</code> for admin)</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/wallet-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<h3>community-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/community-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/community-service/src/community/community.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/community-service/src/community/community.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>CreateCommunityDto</code>, <code>CreatePostDto</code> (in <code>apps/services/community-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>)</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>ActorGuard</code> on all member actions</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/community-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<p>The reusable blocks live in <code>packages/service-kit/src/building-blocks.ts</code> and are applied in each
+service's controllers. Validation rules are written once, in the DTO, and enforced by the pipe before
+the handler runs. Example of all blocks together (<code>messaging.controller.ts</code>):</p>
+<pre><code class="language-ts">@Controller()
+@UseInterceptors(LoggingInterceptor)                      // interceptor: logs + times every handler
+export class MessagingController {
+  constructor(private readonly m: MessagingService) {}   // service injected by the module
+  @MessagePattern(MESSAGING.send) @UseGuards(ActorGuard)  // guard: only a signed-in user
+  send(@Payload(new ZodValidationPipe(SendMessageDto)) dto: SendMessageDto) {   // pipe + DTO
+    return this.m.send(requireActor(dto.actor), dto);
+  }
+}
+</code></pre>
+<p>Proof that they run (real responses through the gateway):</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Request</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipe + DTO</td>
+<td><code>POST /conversations/:id/messages</code> with <code>{"body":"   "}</code></td>
+<td><code>400 {"message":"body: Message cannot be empty"}</code></td>
+</tr>
+<tr>
+<td>Pipe + DTO</td>
+<td><code>GET /conversations/:id/poll?after=yesterday</code></td>
+<td><code>400 {"message":"after: Invalid ISO datetime"}</code></td>
+</tr>
+<tr>
+<td>Pipe (id)</td>
+<td><code>GET /experiences/bad id!</code></td>
+<td><code>400 {"message":"Invalid id"}</code></td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>POST /_rpc</code> (messaging.send) without a user</td>
+<td><code>401 {"message":"Authentication required"}</code></td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>any call</td>
+<td>log line <code>[Handler] MessagingController.send 4ms</code></td>
+</tr>
+</tbody>
+</table>
+<h2>8. Integration with teammates</h2>
+<table>
+<thead>
+<tr>
+<th>With</th>
+<th>Teammate</th>
+<th>How</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>exchange-service</strong> → profile-service</td>
+<td>Amr Yasser</td>
+<td>synchronous message pattern <code>profile.get</code> (<code>POST /_rpc</code>)</td>
+<td>Before creating an exchange I fetch the teacher's offered skill from Amr's service, validate it and copy its name/category.</td>
+</tr>
+<tr>
+<td><strong>exchange-service</strong> → profile-service</td>
+<td>Amr Yasser</td>
+<td>events <code>exchange.completed</code>, <code>exchange.resolved</code></td>
+<td>Amr's service updates both members' teaching/learning statistics.</td>
+</tr>
+<tr>
+<td><strong>exchange / wallet / community</strong> → notification-service</td>
+<td>Shady Hany</td>
+<td>events <code>exchange.*</code>, <code>wallet.credited</code>, <code>community.joined/posted</code></td>
+<td>Shady's service notifies the right members, live over SSE.</td>
+</tr>
+<tr>
+<td>knowledge-service → <strong>wallet-service</strong></td>
+<td>Shady Hany</td>
+<td>event <code>problem.solved</code> (webhook <code>POST /_events</code>)</td>
+<td>I give the helper 1 contribution credit (idempotent: a re-delivered event pays once).</td>
+</tr>
+<tr>
+<td>auth-service → <strong>wallet-service</strong> (shared)</td>
+<td>team</td>
+<td>event <code>user.registered</code></td>
+<td>Every new member gets 3 starter credits.</td>
+</tr>
+</tbody>
+</table>
+<p>Example: <code>POST /exchanges</code> → exchange-service calls Amr's <code>profile.get</code> → asks my wallet-service to <strong>hold</strong> the credits
+(<code>wallet.hold</code>) → saves the exchange → publishes <code>exchange.requested</code> → Shady's notification-service tells the teacher (SSE).
+When both confirm, the hold is <strong>captured</strong>, <code>exchange.completed</code> updates Amr's statistics, and the learner's polling page shows <em>completed</em>.</p>
+<p>Contracts are shared in <code>packages/contracts</code> (message patterns, event names and payload types), so a change in one service is checked by the TypeScript compiler in every service that uses it.</p>
+<h2>9. Deployment</h2>
+<p><strong>Platform:</strong> Vercel (every app is its own Vercel project built from this monorepo) · <strong>Database:</strong> MongoDB Atlas, one database per service · <strong>Builds:</strong> <code>turbo run build --filter=&lt;app&gt;</code> · <strong>Functions:</strong> <code>api/index.js</code> + <code>vercel.json</code> in each app.</p>
+<h3>My services</h3>
+<table>
+<thead>
+<tr>
+<th>Vercel project</th>
+<th>Deployed URL</th>
+<th>Environment variables (names only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>skillbridge-…-exchange</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>PROFILE_SERVICE_URL</code>, <code>WALLET_SERVICE_URL</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-wallet</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-community</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Shared (team)</h3>
+<table>
+<thead>
+<tr>
+<th>Vercel project</th>
+<th>Deployed URL</th>
+<th>Environment variables (names only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>skillbridge-…-gateway (shared)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>FRONTEND_ORIGIN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>AUTH_SERVICE_URL</code>, <code>PROFILE_SERVICE_URL</code>, <code>MENTORSHIP_SERVICE_URL</code>, <code>MESSAGING_SERVICE_URL</code>, <code>AI_SERVICE_URL</code>, <code>NOTIFICATION_SERVICE_URL</code>, <code>KNOWLEDGE_SERVICE_URL</code>, <code>MEDIA_SERVICE_URL</code>, <code>EXCHANGE_SERVICE_URL</code>, <code>WALLET_SERVICE_URL</code>, <code>COMMUNITY_SERVICE_URL</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-auth (shared)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>JWT_SECRET</code>, <code>ADMIN_EMAILS (optional)</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-web (shared, Next.js)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>NEXT_PUBLIC_API_URL</code>, <code>API_INTERNAL_URL</code></td>
+</tr>
+</tbody>
+</table>
+<p>Secrets (<code>MONGODB_URI</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>ANTHROPIC_API_KEY</code>) are stored only as encrypted Vercel environment variables. All projects are created and configured by <code>node deploy/vercel/deploy.mjs</code>; <code>--check</code> re-tests every <code>/health</code> URL.</p>
+<p>Health check: <em>(added after deployment)</em>/health lists every service and its status.</p>
+<h2>10. Run and test locally</h2>
+<p><strong>Requirements:</strong> Node.js 22+, Docker Desktop (for MongoDB and Redis).</p>
+<pre><code class="language-bash">git clone https://github.com/amryasser017/service-project.git &amp;&amp; cd service-project
+docker compose up -d mongo redis     # databases + broker for local mode
+npm install
+npm run build
+npm run dev                          # 11 services + gateway (:4000) + web app (:3000)
+npm run seed                         # demo members, skills, experiences, communities
+</code></pre>
+<p>Open http://localhost:3000 and sign in with a seeded member (for example <code>laila@skillbridge.dev</code> /
+<code>SkillBridge2026!</code>). The health of every service is at http://localhost:4000/health.</p>
+<p><strong>Run exactly like Vercel (HTTP transport, no Redis):</strong> set <code>TRANSPORT=http</code> and the <code>*_SERVICE_URL</code>
+variables; each service then accepts its message patterns on <code>POST /_rpc</code> and events on <code>POST /_events</code>.
+Every app also has <code>api/index.js</code> (the serverless entry) and <code>vercel.json</code>; <code>npx vercel build</code> in an
+app folder produces the same function Vercel deploys.</p>
+<p><strong>Automated tests</strong></p>
+<pre><code class="language-bash">npm run test:smoke                   # 23 end-to-end checks through the gateway (incl. long polling + SSE)
+cd qa/api-tests &amp;&amp; npx jest          # 60 API tests (Jest + Supertest)
+</code></pre>
+<p><strong>Screenshots</strong></p>
+<p><img alt="Health of all services" src="screenshots/health.jpg" /></p>
+<p><img alt="Rendering methods of the team" src="screenshots/explore-index.jpg" /></p>
+<p>My real-time feature running locally is shown in section 5, and my pages in section 6.</p></body></html>

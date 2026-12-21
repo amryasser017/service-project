@@ -24,7 +24,7 @@ export const EVENTS = {
   communityJoined: 'community.joined',
   communityPosted: 'community.posted',
   messageSent: 'message.sent',
-  /** Published by notification-service; the API Gateway pushes it over Socket.IO. */
+  /** Published by notification-service when it stores a notification (browsers get it through the SSE stream). */
   notificationCreated: 'notification.created',
 } as const;
 

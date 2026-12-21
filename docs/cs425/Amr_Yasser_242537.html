@@ -1,0 +1,1167 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Amr Yasser — CS425</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: Inter, 'Segoe UI', Helvetica, Arial, sans-serif; color: #13201f; font-size: 10.5pt; line-height: 1.5; }
+h1 { font-family: Georgia, serif; font-weight: 500; font-size: 22pt; color: #0f463f; margin: 0 0 6px; }
+h2 { font-family: Georgia, serif; font-weight: 500; font-size: 16pt; color: #0f463f; border-bottom: 2px solid #d5ede7; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; }
+h2:not(:first-of-type) { page-break-before: always; }
+h3 { font-size: 12pt; color: #156c5f; margin-top: 18px; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 8.6pt; page-break-inside: auto; }
+th, td { border: 1px solid #cfd8d5; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #eef7f5; } tr { page-break-inside: avoid; }
+code { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 8.4pt; background: #f2f4f3; padding: 0 3px; border-radius: 3px; word-break: break-word; }
+pre { background: #13201f; color: #e8efe9; padding: 9px 11px; border-radius: 6px; font-size: 8pt; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; }
+img { max-width: 100%; border: 1px solid #dde3e1; border-radius: 6px; margin: 6px 0; page-break-inside: avoid; }
+p { margin: 6px 0; }
+</style></head><body><h1>SkillBridge — Amr Yasser (242537)</h1>
+<p><strong>Course:</strong> CS425 Service-Oriented Computing · <strong>Team:</strong> Amr Yasser (242537), Shady Hany (245331), Ahmed Alaa (212553)<br />
+<strong>Repository:</strong> https://github.com/amryasser017/service-project · <strong>My services:</strong> profile-service, mentorship-service, messaging-service, ai-service<br />
+<strong>Web app:</strong> <em>(added after deployment)</em> · <strong>API Gateway:</strong> <em>(added after deployment)</em></p>
+<p>SkillBridge is a skill-exchange, mentorship and experience-sharing platform built as a
+service-oriented system: a Next.js web app, one API Gateway and eleven NestJS microservices, each
+with its own MongoDB database. The team shares the <strong>Next.js frontend, the API Gateway and the
+Authentication Service</strong>; every member owns their own microservices, real-time feature and pages.</p>
+<h2>1. Overview of my microservices</h2>
+<p>I own four NestJS microservices. Each is deployed as its own Vercel project and owns its own MongoDB database.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Responsibility</th>
+<th>Database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>profile-service</strong></td>
+<td>Member profiles, skills offered/wanted, skill search, matching, mentor directory, skill categories. Keeps teaching/learning statistics up to date from events.</td>
+<td><code>profile_db</code></td>
+</tr>
+<tr>
+<td><strong>mentorship-service</strong></td>
+<td>Mentorship requests (traditional and reverse), accept/decline, sessions, feedback and mentor reviews.</td>
+<td><code>mentorship_db</code></td>
+</tr>
+<tr>
+<td><strong>messaging-service</strong></td>
+<td>One-to-one conversations (direct, exchange or mentorship context), messages, unread counts and <strong>long polling</strong> for live chat.</td>
+<td><code>messaging_db</code></td>
+</tr>
+<tr>
+<td><strong>ai-service</strong></td>
+<td>AI assistants (experience writer, problem analysis, learning path, match explanation) with a daily cost guard and an offline fallback when no API key is set.</td>
+<td><code>ai_db</code></td>
+</tr>
+</tbody>
+</table>
+<p>The gateway calls them with message patterns (<code>profile.*</code>, <code>mentorship.*</code>, <code>messaging.*</code>) and HTTP routes (<code>/ai/*</code>).</p>
+<h2>2. Architecture diagram</h2>
+<p><img alt="Architecture of Amr Yasser's services" src="diagrams/architecture-amr.png" /></p>
+<p>Green: my services and their own databases. Blue (dashed): teammates' services I integrate with. Purple: my real-time path. The browser and the Next.js server only talk to the API Gateway. On Vercel the services exchange message patterns over HTTPS (<code>POST /_rpc</code>) and events as webhooks (<code>POST /_events</code>); locally the same handlers run over TCP and Redis.</p>
+<h2>3. API endpoints</h2>
+<p>All public paths go through the API Gateway. Every route except the public read routes needs <code>Authorization: Bearer &lt;JWT&gt;</code>. Errors always look like <code>{"statusCode": 400, "message": "…"}</code>.</p>
+<h3>profile-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/profiles/me</code></td>
+<td>My full profile</td>
+<td>→ <code>{userId, name, headline, skillsOffered[], skillsWanted[], mentor, stats}</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/profiles/me</code></td>
+<td>Edit my profile (UpdateProfileDto)</td>
+<td><code>{"headline":"…"}</code> → updated profile</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/profiles/me/skills</code></td>
+<td>Add a skill I offer or want</td>
+<td><code>{"kind":"offered","name":"Python","category":"…","level":"advanced"}</code> → skill</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/profiles/me/skills/:kind/:skillId</code></td>
+<td>Edit one of my skills</td>
+<td><code>{"level":"expert"}</code> → skill</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/profiles/me/skills/:kind/:skillId</code></td>
+<td>Remove a skill</td>
+<td>→ <code>{"removed":true}</code></td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/profiles/me/mentor</code></td>
+<td>Mentor settings (UpdateMentorDto)</td>
+<td><code>{"enabled":true,"expertise":["Python"],"bio":"…"}</code> → mentor profile</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/profiles/:userId</code></td>
+<td>Public profile (+ contributions)</td>
+<td>→ <code>{profile, contributions, reviews, experiences}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/people</code></td>
+<td>Member directory with filters</td>
+<td><code>?q=&amp;careerStage=</code> → <code>{items[], total}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/skills</code></td>
+<td>Search skills offered/wanted</td>
+<td><code>?q=python</code> → <code>{items:[{skill, person}]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/skills/categories</code></td>
+<td>Skill categories</td>
+<td>→ <code>[{id, name, slug, skillCount}]</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/matches</code></td>
+<td>People whose skills match mine</td>
+<td>→ <code>{items:[{person, theyTeach[], youTeach[]}]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/mentors</code></td>
+<td>Mentor directory</td>
+<td>→ <code>{items:[{userId, name, mentorProfile}], total}</code></td>
+</tr>
+</tbody>
+</table>
+<h3>mentorship-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/mentorships</code></td>
+<td>Request mentorship (RequestMentorshipDto)</td>
+<td><code>{"mentorId","direction","topic","goals","message"}</code> → mentorship</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/mentorships</code></td>
+<td>My mentorships (as mentor or mentee)</td>
+<td>→ <code>{items[], people}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/mentorships/:id</code></td>
+<td>One mentorship with sessions</td>
+<td>→ <code>{mentorship, sessions[], people}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/mentorships/:id/respond</code></td>
+<td>Mentor accepts or declines</td>
+<td><code>{"accept":true}</code> → mentorship</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/mentorships/:id/end</code></td>
+<td>End a mentorship</td>
+<td><code>{"note":"…"}</code> → mentorship</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/mentorships/:id/sessions</code></td>
+<td>Schedule a session (ScheduleSessionDto)</td>
+<td><code>{"scheduledAt","durationMinutes","agenda"}</code> → session</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/mentorships/sessions/:sessionId</code></td>
+<td>Complete/cancel a session</td>
+<td><code>{"status":"completed"}</code> → session</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/mentorships/sessions/:sessionId/feedback</code></td>
+<td>Rate a session</td>
+<td><code>{"rating":5,"comment":"…"}</code> → session</td>
+</tr>
+</tbody>
+</table>
+<h3>messaging-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/conversations</code></td>
+<td>My conversations</td>
+<td>→ <code>{items:[{id, participantIds, lastMessage, unreadCount}], people}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/conversations</code></td>
+<td>Open/reuse a conversation (OpenConversationDto)</td>
+<td><code>{"userId":"usr_…"}</code> → <code>{conversation}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/conversations/unread</code></td>
+<td>Unread message count</td>
+<td>→ <code>{"total":2}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/conversations/:id</code></td>
+<td>Messages of a conversation (paged)</td>
+<td><code>?before=</code> → <code>{conversation, messages:{items, hasMore}, people}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/conversations/:id/poll</code></td>
+<td><strong>Long polling</strong> (PollMessagesDto)</td>
+<td><code>?after=&lt;ISO&gt;</code> → held ≤25 s → <code>{items[], cursor, timedOut}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/conversations/:id/messages</code></td>
+<td>Send a message (SendMessageDto)</td>
+<td><code>{"body":"Hi","clientId":"c-1"}</code> → message</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/conversations/:id/read</code></td>
+<td>Mark as read</td>
+<td>→ <code>{"unread":0}</code></td>
+</tr>
+</tbody>
+</table>
+<h3>ai-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/ai/status</code></td>
+<td>Is AI enabled, today's budget</td>
+<td>→ <code>{enabled, model, dailyLimitPerUser, budgetUsd, remainingUsd}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/ai/experience-assist</code></td>
+<td>Turn notes into a structured experience</td>
+<td><code>{"text":"…80+ chars"}</code> → <code>{source, result}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/ai/problem-assist</code></td>
+<td>Analyse a problem + related experiences</td>
+<td><code>{"title","description"}</code> → <code>{result, related[]}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/ai/learning-path</code></td>
+<td>Suggested learning steps</td>
+<td><code>{"goal":"…","interests":[]}</code> → <code>{result:{steps[]}}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/ai/match-explain</code></td>
+<td>Why two members match</td>
+<td><code>{"me":{…},"them":{…}}</code> → <code>{result:{summary, sessionIdeas[]}}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Internal message patterns</strong> (gateway/services → my services): <code>profile.me</code>, <code>profile.get</code>, <code>profile.batch</code>, <code>profile.update</code>, <code>profile.skill.add/update/remove</code>, <code>profile.skills.search</code>, <code>profile.matches</code>, <code>profile.mentors</code>, <code>profile.mentor.update</code>, <code>profile.categories</code>, <code>profile.directory</code>, <code>mentorship.request/list/get/respond/end</code>, <code>mentorship.session.schedule/update/feedback</code>, <code>mentorship.mentor.reviews</code>, <code>messaging.conversations/open/get/messages/send/read/unread/poll</code></p>
+<h3>Full examples (recorded from the running system)</h3>
+<p><strong>PATCH /profiles/me</strong></p>
+<pre><code class="language-http">PATCH /profiles/me
+Authorization: Bearer &lt;JWT&gt;
+{
+  &quot;headline&quot;: &quot;Computer science student · AI &amp; Python&quot;
+}
+</code></pre>
+<p>Response <code>200</code>:</p>
+<pre><code class="language-json">{
+  &quot;userId&quot;: &quot;usr_vc7ie1kshd5p&quot;,
+  &quot;avatarHue&quot;: 156,
+  &quot;bio&quot;: &quot;Final-year CS student. I love making tools that save people time and I enjoy teaching t…&quot;,
+  &quot;careerStage&quot;: &quot;student&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-14T19:12:33.454Z&quot;,
+  &quot;fields&quot;: [
+    &quot;Software&quot;,
+    &quot;… 1 more&quot;
+  ],
+  &quot;headline&quot;: &quot;Computer science student · AI &amp; Python&quot;,
+  &quot;interests&quot;: [
+    &quot;manufacturing&quot;,
+    &quot;… 1 more&quot;
+  ],
+  &quot;languages&quot;: [
+    &quot;Arabic&quot;,
+    &quot;… 1 more&quot;
+  ],
+  &quot;location&quot;: &quot;Cairo, Egypt&quot;,
+  &quot;…&quot;: &quot;7 more fields&quot;
+}
+</code></pre>
+<p><strong>POST /mentorships</strong></p>
+<pre><code class="language-http">POST /mentorships
+Authorization: Bearer &lt;JWT&gt;
+{
+  &quot;mentorId&quot;: &quot;usr_h6001zzrm0ta&quot;,
+  &quot;direction&quot;: &quot;traditional&quot;,
+  &quot;topic&quot;: &quot;First job in a factory&quot;,
+  &quot;goals&quot;: &quot;Understand how a production line is organised&quot;,
+  &quot;message&quot;: &quot;Hello, I would love your guidance as I start my first engineering job.&quot;
+}
+</code></pre>
+<p>Response <code>201</code>:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;mnt_57qm3smxw30x&quot;,
+  &quot;mentorId&quot;: &quot;usr_h6001zzrm0ta&quot;,
+  &quot;direction&quot;: &quot;traditional&quot;,
+  &quot;topic&quot;: &quot;First job in a factory&quot;,
+  &quot;goals&quot;: &quot;Understand how a production line is organised&quot;,
+  &quot;message&quot;: &quot;Hello, I would love your guidance as I start my first engineering job.&quot;,
+  &quot;menteeId&quot;: &quot;usr_fvg7gg8n9mmz&quot;,
+  &quot;participants&quot;: [
+    &quot;usr_h6001zzrm0ta&quot;,
+    &quot;… 1 more&quot;
+  ],
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-21T22:21:30.545Z&quot;,
+  &quot;…&quot;: &quot;1 more fields&quot;
+}
+</code></pre>
+<p><strong>POST /conversations/cnv_75m7snn6svog/messages</strong></p>
+<pre><code class="language-http">POST /conversations/cnv_75m7snn6svog/messages
+Authorization: Bearer &lt;JWT&gt;
+{
+  &quot;body&quot;: &quot;Hi Laila, are you free on Saturday?&quot;,
+  &quot;clientId&quot;: &quot;c-doc-1797892108800&quot;
+}
+</code></pre>
+<p>Response <code>201</code>:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;msg_59qg8pb5z1uu&quot;,
+  &quot;conversationId&quot;: &quot;cnv_75m7snn6svog&quot;,
+  &quot;senderId&quot;: &quot;usr_fvg7gg8n9mmz&quot;,
+  &quot;body&quot;: &quot;Hi Laila, are you free on Saturday?&quot;,
+  &quot;clientId&quot;: &quot;c-doc-1797892108800&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-21T22:28:28.806Z&quot;
+}
+</code></pre>
+<p><strong>GET /conversations/cnv_75m7snn6svog/poll?after=2026-12-21T22:28:27.598Z</strong></p>
+<pre><code class="language-http">GET /conversations/cnv_75m7snn6svog/poll?after=2026-12-21T22:28:27.598Z
+Authorization: Bearer &lt;JWT&gt;
+</code></pre>
+<p>Response <code>200</code>:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;msg_59qg8pb5z1uu&quot;,
+      &quot;conversationId&quot;: &quot;cnv_75m7snn6svog&quot;,
+      &quot;senderId&quot;: &quot;usr_fvg7gg8n9mmz&quot;,
+      &quot;body&quot;: &quot;Hi Laila, are you free on Saturday?&quot;,
+      &quot;clientId&quot;: &quot;c-doc-1797892108800&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-21T22:28:28.806Z&quot;
+    }
+  ],
+  &quot;cursor&quot;: &quot;2026-12-21T22:28:28.806Z&quot;,
+  &quot;timedOut&quot;: false
+}
+</code></pre>
+<p><strong>POST /ai/learning-path</strong></p>
+<pre><code class="language-http">POST /ai/learning-path
+Authorization: Bearer &lt;JWT&gt;
+{
+  &quot;goal&quot;: &quot;Become a junior data analyst&quot;,
+  &quot;interests&quot;: [
+    &quot;python&quot;,
+    &quot;excel&quot;
+  ]
+}
+</code></pre>
+<p>Response <code>200</code>:</p>
+<pre><code class="language-json">{
+  &quot;source&quot;: &quot;offline&quot;,
+  &quot;result&quot;: {
+    &quot;summary&quot;: &quot;A starter data path based on your goal. Ask a mentor to refine it for you.&quot;,
+    &quot;steps&quot;: &quot;[… 5 items]&quot;
+  },
+  &quot;notice&quot;: &quot;AI is not configured on this server, these are automatic suggestions.&quot;
+}
+</code></pre>
+<h2>4. Database schemas</h2>
+<p>Each service owns its database; no other service reads it directly (database-per-service). Documents use string ids (<code>usr_…</code>, <code>msg_…</code>) instead of exposing MongoDB <code>_id</code>.</p>
+<p><em>Database <code>profile_db</code></em></p>
+<p><strong>Collection <code>profiles</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>userId</code></td>
+<td>string</td>
+<td>unique, same id as the auth account</td>
+</tr>
+<tr>
+<td><code>name, headline, bio, location</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>languages, fields, interests</code></td>
+<td>string[]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>careerStage</code></td>
+<td>enum</td>
+<td>student · graduate · early_career · experienced · retired</td>
+</tr>
+<tr>
+<td><code>yearsExperience, avatarHue</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>skillsOffered[]</code></td>
+<td>object[]</td>
+<td>{id, key, name, category, level, description, teachingExperience, availability, format, language, createdAt}</td>
+</tr>
+<tr>
+<td><code>skillsWanted[]</code></td>
+<td>object[]</td>
+<td>{id, key, name, category, currentLevel, objective, format, language, createdAt}</td>
+</tr>
+<tr>
+<td><code>mentor</code></td>
+<td>object</td>
+<td>{enabled, expertise[], topics[], availability, format, bio, directions[], rating, ratingCount}</td>
+</tr>
+<tr>
+<td><code>stats</code></td>
+<td>object</td>
+<td>{sessionsTaught, sessionsLearned} (updated by exchange events)</td>
+</tr>
+<tr>
+<td><code>createdAt, updatedAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>mentorship_db</code></em></p>
+<p><strong>Collection <code>mentorships</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>unique</td>
+</tr>
+<tr>
+<td><code>mentorId, menteeId</code></td>
+<td>string</td>
+<td>user ids</td>
+</tr>
+<tr>
+<td><code>participants</code></td>
+<td>string[]</td>
+<td>for "my mentorships" queries</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td>enum</td>
+<td>traditional · reverse</td>
+</tr>
+<tr>
+<td><code>topic, goals, message</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>pending · active · declined · ended · cancelled</td>
+</tr>
+<tr>
+<td><code>responseNote, endNote</code></td>
+<td>string?</td>
+<td></td>
+</tr>
+<tr>
+<td><code>createdAt, updatedAt, startedAt, endedAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>mentorship_db</code></em></p>
+<p><strong>Collection <code>sessions</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, mentorshipId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mentorId, menteeId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>scheduledAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>durationMinutes</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>agenda, meetingLink, notes</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>scheduled · completed · cancelled</td>
+</tr>
+<tr>
+<td><code>feedback[]</code></td>
+<td>object[]</td>
+<td>{fromId, role, rating 1–5, comment, createdAt}</td>
+</tr>
+<tr>
+<td><code>createdBy, createdAt</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>messaging_db</code></em></p>
+<p><strong>Collection <code>conversations</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>unique</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td>unique: sorted participant ids + context, so a pair reuses one conversation</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>enum</td>
+<td>direct · exchange · mentorship</td>
+</tr>
+<tr>
+<td><code>participantIds</code></td>
+<td>string[]</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>object?</td>
+<td>{type, id, title}</td>
+</tr>
+<tr>
+<td><code>lastMessage</code></td>
+<td>object?</td>
+<td>{body, senderId, createdAt}</td>
+</tr>
+<tr>
+<td><code>unread</code></td>
+<td>map</td>
+<td>userId → unread count</td>
+</tr>
+<tr>
+<td><code>createdAt, updatedAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>messaging_db</code></em></p>
+<p><strong>Collection <code>messages</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>unique</td>
+</tr>
+<tr>
+<td><code>conversationId</code></td>
+<td>string</td>
+<td>index {conversationId, createdAt} — used by long polling</td>
+</tr>
+<tr>
+<td><code>senderId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>string</td>
+<td>1–4000 chars</td>
+</tr>
+<tr>
+<td><code>clientId</code></td>
+<td>string?</td>
+<td>idempotency: the same send is stored once</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>ISO date</td>
+<td>the long-poll cursor</td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>ai_db</code></em></p>
+<p><strong>Collection <code>usage</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task</code></td>
+<td>string</td>
+<td>experience · problem · learning · match</td>
+</tr>
+<tr>
+<td><code>userId, day</code></td>
+<td>string</td>
+<td>per-user daily limits</td>
+</tr>
+<tr>
+<td><code>inputTokens, outputTokens</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>costUsd</code></td>
+<td>number</td>
+<td>summed for the daily budget</td>
+</tr>
+<tr>
+<td><code>model, at</code></td>
+<td>string</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>5. Real-time feature — HTTP long polling</h2>
+<p><strong>Method:</strong> HTTP long polling</p>
+<p><strong>Why this method</strong></p>
+<p>Chat needs messages within about a second, but Vercel functions cannot keep WebSockets open.
+Long polling gives near-instant delivery over ordinary HTTP requests: the server <em>holds</em> the request until
+there is something new, so there is no wasted traffic while nobody writes (unlike short polling every second),
+and it works through every proxy and on serverless hosting. Messages are stored in MongoDB first, so any
+function instance can answer the poll (no shared memory needed).</p>
+<p><strong>Event flow</strong></p>
+<ol>
+<li>The browser opens a conversation (<code>/messages?c=…</code>, CSR page) and loads its history.</li>
+<li>It sends <code>GET /conversations/:id/poll?after=&lt;createdAt of the last message&gt;</code> to the API Gateway.</li>
+<li>The gateway verifies the JWT and calls messaging-service (<code>messaging.poll</code>, 30 s timeout).</li>
+<li>messaging-service (<code>MessagingService.poll</code>) validates the input with <code>PollMessagesDto</code>, checks the user is a participant,
+   then queries <code>{conversationId, createdAt &gt; after}</code> every 0.8 s for up to <strong>25 s</strong>.</li>
+<li>When the other member sends a message (<code>POST /conversations/:id/messages</code>), it is saved, and the waiting
+   poll finds it on its next check and answers <code>{items:[message], cursor}</code>.</li>
+<li>The browser shows the message, marks it read, and <strong>immediately sends the next poll</strong> with the new cursor.
+   If nothing arrives in 25 s the poll answers <code>{items:[], timedOut:true}</code> and the loop continues.</li>
+</ol>
+<p><img alt="HTTP long polling in action" src="screenshots/amr-csr-messages-longpoll.jpg" /></p>
+<p><strong>How to test it</strong></p>
+<ul>
+<li>Open the app in two browsers (e.g. normal + private window) as two members, open the same conversation
+  and send a message: it appears in the other window within about a second, without reload.</li>
+<li>Or with curl: start a poll, then send a message from another terminal; the first command returns at that moment:</li>
+</ul>
+<pre><code class="language-bash">curl -H &quot;Authorization: Bearer $TOKEN_B&quot; &quot;$API/conversations/$CID/poll?after=2026-12-21T00:00:00.000Z&quot;
+curl -X POST -H &quot;Authorization: Bearer $TOKEN_A&quot; -H &quot;content-type: application/json&quot; \
+     -d '{&quot;body&quot;:&quot;hello&quot;}' &quot;$API/conversations/$CID/messages&quot;
+</code></pre>
+<ul>
+<li>Automated: Selenium <code>S3-SEL-10</code> (receiver sees the message live) and the smoke test step
+  <em>"deliver a message live to the other member"</em> both pass.</li>
+</ul>
+<p><strong>Code:</strong> <code>apps/services/messaging-service/src/messaging/messaging.service.ts</code> (<code>poll</code>), <code>…/dto/poll-messages.dto.ts</code>, gateway <code>apps/api-gateway/src/routes/messaging.routes.ts</code> (<code>GET :id/poll</code>), client <code>apps/client/app/messages/page.tsx</code> (poll loop).</p>
+<p>The team uses three different methods: long polling (Amr), Server-Sent Events (Shady), short polling (Ahmed).</p>
+<h2>6. Next.js pages and rendering methods</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Method</th>
+<th>How it is built</th>
+<th>Why this method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/messages</code></td>
+<td><strong>CSR</strong></td>
+<td><code>'use client'</code> component; loads conversations with <code>fetch</code> in the browser and runs the long-poll loop</td>
+<td>Private, per-user and constantly changing data behind login; must update live without reloading</td>
+</tr>
+<tr>
+<td><code>/explore/people/[id]</code></td>
+<td><strong>SSR</strong></td>
+<td><code>export const dynamic = "force-dynamic"</code>, server <code>fetch(…, {cache:"no-store"})</code> to <code>/profiles/:id</code></td>
+<td>Public profile must always show the latest skills/reviews and be fully indexable / shareable</td>
+</tr>
+<tr>
+<td><code>/explore/mentors</code></td>
+<td><strong>ISR</strong></td>
+<td><code>export const revalidate = 60</code>, server <code>fetch(…, {next:{revalidate:60}})</code> to <code>/mentors</code></td>
+<td>Same for every visitor and changes slowly: static speed, refreshed every minute</td>
+</tr>
+<tr>
+<td><code>/guides/mentorship</code></td>
+<td><strong>SSG</strong></td>
+<td><code>generateStaticParams()</code> + <code>dynamic = "force-static"</code>; HTML built once at build time</td>
+<td>Content only changes with a new deployment</td>
+</tr>
+</tbody>
+</table>
+<p>Every server-rendered page shows a badge with its method and generation time. The build output confirms the methods: <code>ƒ</code> dynamic (SSR), <code>○ … 1m</code> revalidated static (ISR), <code>●</code> generated with <code>generateStaticParams</code> (SSG).</p>
+<p><img alt="amr-csr-messages-longpoll" src="screenshots/amr-csr-messages-longpoll.jpg" /></p>
+<p><img alt="amr-ssr-person" src="screenshots/amr-ssr-person.jpg" /></p>
+<p><img alt="amr-isr-mentors" src="screenshots/amr-isr-mentors.jpg" /></p>
+<p><img alt="amr-ssg-guide" src="screenshots/amr-ssg-guide.jpg" /></p>
+<h2>7. NestJS building blocks — where each one is used</h2>
+<h3>profile-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/profile-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/profile-service/src/profile/profile.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/profile-service/src/profile/profile.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>UpdateProfileDto</code>, <code>OfferedSkillDto</code>, <code>WantedSkillDto</code>, <code>UpdateMentorDto</code> (in <code>apps/services/profile-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>)</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>ActorGuard</code> on every handler that needs the signed-in user (<code>@UseGuards(ActorGuard)</code>)</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/profile-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<h3>mentorship-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/mentorship-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/mentorship-service/src/mentorship/mentorship.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/mentorship-service/src/mentorship/mentorship.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>RequestMentorshipDto</code>, <code>ScheduleSessionDto</code> (in <code>apps/services/mentorship-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>)</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>ActorGuard</code> on all member handlers</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/mentorship-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<h3>messaging-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/messaging-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/messaging-service/src/messaging/messaging.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/messaging-service/src/messaging/messaging.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>OpenConversationDto</code>, <code>SendMessageDto</code>, <code>PollMessagesDto</code> (in <code>apps/services/messaging-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>)</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>ActorGuard</code> on all handlers except health</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/messaging-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<h3>ai-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/ai-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/ai-service/src/ai/ai.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/ai-service/src/ai/ai.service.ts</code>, <code>apps/services/ai-service/src/ai/budget.service.ts</code>, <code>apps/services/ai-service/src/ai/claude.client.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>ExperienceAssistDto</code>, <code>ProblemAssistDto</code>, <code>LearningPathDto</code>, <code>MatchExplainDto</code> (in <code>apps/services/ai-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>)</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>InternalOnlyGuard</code> (global, only the gateway may call) + <code>ActorGuard</code> on the assistants</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/ai-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<p>The reusable blocks live in <code>packages/service-kit/src/building-blocks.ts</code> and are applied in each
+service's controllers. Validation rules are written once, in the DTO, and enforced by the pipe before
+the handler runs. Example of all blocks together (<code>messaging.controller.ts</code>):</p>
+<pre><code class="language-ts">@Controller()
+@UseInterceptors(LoggingInterceptor)                      // interceptor: logs + times every handler
+export class MessagingController {
+  constructor(private readonly m: MessagingService) {}   // service injected by the module
+  @MessagePattern(MESSAGING.send) @UseGuards(ActorGuard)  // guard: only a signed-in user
+  send(@Payload(new ZodValidationPipe(SendMessageDto)) dto: SendMessageDto) {   // pipe + DTO
+    return this.m.send(requireActor(dto.actor), dto);
+  }
+}
+</code></pre>
+<p>Proof that they run (real responses through the gateway):</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Request</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipe + DTO</td>
+<td><code>POST /conversations/:id/messages</code> with <code>{"body":"   "}</code></td>
+<td><code>400 {"message":"body: Message cannot be empty"}</code></td>
+</tr>
+<tr>
+<td>Pipe + DTO</td>
+<td><code>GET /conversations/:id/poll?after=yesterday</code></td>
+<td><code>400 {"message":"after: Invalid ISO datetime"}</code></td>
+</tr>
+<tr>
+<td>Pipe (id)</td>
+<td><code>GET /experiences/bad id!</code></td>
+<td><code>400 {"message":"Invalid id"}</code></td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>POST /_rpc</code> (messaging.send) without a user</td>
+<td><code>401 {"message":"Authentication required"}</code></td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>any call</td>
+<td>log line <code>[Handler] MessagingController.send 4ms</code></td>
+</tr>
+</tbody>
+</table>
+<h2>8. Integration with teammates</h2>
+<table>
+<thead>
+<tr>
+<th>With</th>
+<th>Teammate</th>
+<th>How</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exchange-service → <strong>profile-service</strong></td>
+<td>Ahmed Alaa</td>
+<td>synchronous message pattern <code>profile.get</code> (<code>POST /_rpc</code>)</td>
+<td>When a member requests an exchange, exchange-service asks my service for the teacher's offered skill and name to validate the request and copy the skill.</td>
+</tr>
+<tr>
+<td>exchange-service → <strong>profile-service</strong></td>
+<td>Ahmed Alaa</td>
+<td>events <code>exchange.completed</code>, <code>exchange.resolved</code> (webhook <code>POST /_events</code>)</td>
+<td>My service increases <code>stats.sessionsTaught</code> / <code>sessionsLearned</code> of both members.</td>
+</tr>
+<tr>
+<td><strong>mentorship-service</strong> → notification-service</td>
+<td>Shady Hany</td>
+<td>events <code>mentorship.requested</code>, <code>.responded</code>, <code>.session.scheduled</code>, <code>.feedback</code></td>
+<td>Shady's service creates the notifications; the member sees them live over SSE.</td>
+</tr>
+<tr>
+<td>auth-service → <strong>profile-service</strong> (shared)</td>
+<td>team</td>
+<td>events <code>user.registered</code>, <code>user.updated</code></td>
+<td>A profile is created for every new account and kept in sync.</td>
+</tr>
+<tr>
+<td>API Gateway composition</td>
+<td>team</td>
+<td><code>GatewayService.people()</code> calls <code>profile.batch</code></td>
+<td>Every list in the app (experiences, exchanges, conversations) shows names/avatars from my profile-service.</td>
+</tr>
+</tbody>
+</table>
+<p>Example: <code>POST /exchanges</code> (Ahmed) → exchange-service calls <code>profile.get</code> on my service → <code>{ userId, name, skillsOffered[] }</code> →
+exchange is created → <code>exchange.requested</code> event → notification for the teacher (Shady) → when completed, <code>exchange.completed</code> →
+my profile-service updates both members' statistics.</p>
+<p>Contracts are shared in <code>packages/contracts</code> (message patterns, event names and payload types), so a change in one service is checked by the TypeScript compiler in every service that uses it.</p>
+<h2>9. Deployment</h2>
+<p><strong>Platform:</strong> Vercel (every app is its own Vercel project built from this monorepo) · <strong>Database:</strong> MongoDB Atlas, one database per service · <strong>Builds:</strong> <code>turbo run build --filter=&lt;app&gt;</code> · <strong>Functions:</strong> <code>api/index.js</code> + <code>vercel.json</code> in each app.</p>
+<h3>My services</h3>
+<table>
+<thead>
+<tr>
+<th>Vercel project</th>
+<th>Deployed URL</th>
+<th>Environment variables (names only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>skillbridge-…-profile</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-mentorship</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>PROFILE_SERVICE_URL</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-messaging</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-ai</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>ANTHROPIC_API_KEY (optional)</code>, <code>AI_MODEL (optional)</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Shared (team)</h3>
+<table>
+<thead>
+<tr>
+<th>Vercel project</th>
+<th>Deployed URL</th>
+<th>Environment variables (names only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>skillbridge-…-gateway (shared)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>FRONTEND_ORIGIN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>AUTH_SERVICE_URL</code>, <code>PROFILE_SERVICE_URL</code>, <code>MENTORSHIP_SERVICE_URL</code>, <code>MESSAGING_SERVICE_URL</code>, <code>AI_SERVICE_URL</code>, <code>NOTIFICATION_SERVICE_URL</code>, <code>KNOWLEDGE_SERVICE_URL</code>, <code>MEDIA_SERVICE_URL</code>, <code>EXCHANGE_SERVICE_URL</code>, <code>WALLET_SERVICE_URL</code>, <code>COMMUNITY_SERVICE_URL</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-auth (shared)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>JWT_SECRET</code>, <code>ADMIN_EMAILS (optional)</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-web (shared, Next.js)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>NEXT_PUBLIC_API_URL</code>, <code>API_INTERNAL_URL</code></td>
+</tr>
+</tbody>
+</table>
+<p>Secrets (<code>MONGODB_URI</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>ANTHROPIC_API_KEY</code>) are stored only as encrypted Vercel environment variables. All projects are created and configured by <code>node deploy/vercel/deploy.mjs</code>; <code>--check</code> re-tests every <code>/health</code> URL.</p>
+<p>Health check: <em>(added after deployment)</em>/health lists every service and its status.</p>
+<h2>10. Run and test locally</h2>
+<p><strong>Requirements:</strong> Node.js 22+, Docker Desktop (for MongoDB and Redis).</p>
+<pre><code class="language-bash">git clone https://github.com/amryasser017/service-project.git &amp;&amp; cd service-project
+docker compose up -d mongo redis     # databases + broker for local mode
+npm install
+npm run build
+npm run dev                          # 11 services + gateway (:4000) + web app (:3000)
+npm run seed                         # demo members, skills, experiences, communities
+</code></pre>
+<p>Open http://localhost:3000 and sign in with a seeded member (for example <code>laila@skillbridge.dev</code> /
+<code>SkillBridge2026!</code>). The health of every service is at http://localhost:4000/health.</p>
+<p><strong>Run exactly like Vercel (HTTP transport, no Redis):</strong> set <code>TRANSPORT=http</code> and the <code>*_SERVICE_URL</code>
+variables; each service then accepts its message patterns on <code>POST /_rpc</code> and events on <code>POST /_events</code>.
+Every app also has <code>api/index.js</code> (the serverless entry) and <code>vercel.json</code>; <code>npx vercel build</code> in an
+app folder produces the same function Vercel deploys.</p>
+<p><strong>Automated tests</strong></p>
+<pre><code class="language-bash">npm run test:smoke                   # 23 end-to-end checks through the gateway (incl. long polling + SSE)
+cd qa/api-tests &amp;&amp; npx jest          # 60 API tests (Jest + Supertest)
+</code></pre>
+<p><strong>Screenshots</strong></p>
+<p><img alt="Health of all services" src="screenshots/health.jpg" /></p>
+<p><img alt="Rendering methods of the team" src="screenshots/explore-index.jpg" /></p>
+<p>My real-time feature running locally is shown in section 5, and my pages in section 6.</p></body></html>

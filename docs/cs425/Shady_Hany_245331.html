@@ -1,0 +1,1080 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shady Hany — CS425</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: Inter, 'Segoe UI', Helvetica, Arial, sans-serif; color: #13201f; font-size: 10.5pt; line-height: 1.5; }
+h1 { font-family: Georgia, serif; font-weight: 500; font-size: 22pt; color: #0f463f; margin: 0 0 6px; }
+h2 { font-family: Georgia, serif; font-weight: 500; font-size: 16pt; color: #0f463f; border-bottom: 2px solid #d5ede7; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; }
+h2:not(:first-of-type) { page-break-before: always; }
+h3 { font-size: 12pt; color: #156c5f; margin-top: 18px; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 8.6pt; page-break-inside: auto; }
+th, td { border: 1px solid #cfd8d5; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #eef7f5; } tr { page-break-inside: avoid; }
+code { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 8.4pt; background: #f2f4f3; padding: 0 3px; border-radius: 3px; word-break: break-word; }
+pre { background: #13201f; color: #e8efe9; padding: 9px 11px; border-radius: 6px; font-size: 8pt; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; }
+img { max-width: 100%; border: 1px solid #dde3e1; border-radius: 6px; margin: 6px 0; page-break-inside: avoid; }
+p { margin: 6px 0; }
+</style></head><body><h1>SkillBridge — Shady Hany (245331)</h1>
+<p><strong>Course:</strong> CS425 Service-Oriented Computing · <strong>Team:</strong> Amr Yasser (242537), Shady Hany (245331), Ahmed Alaa (212553)<br />
+<strong>Repository:</strong> https://github.com/amryasser017/service-project · <strong>My services:</strong> notification-service, knowledge-service, media-service<br />
+<strong>Web app:</strong> <em>(added after deployment)</em> · <strong>API Gateway:</strong> <em>(added after deployment)</em></p>
+<p>SkillBridge is a skill-exchange, mentorship and experience-sharing platform built as a
+service-oriented system: a Next.js web app, one API Gateway and eleven NestJS microservices, each
+with its own MongoDB database. The team shares the <strong>Next.js frontend, the API Gateway and the
+Authentication Service</strong>; every member owns their own microservices, real-time feature and pages.</p>
+<h2>1. Overview of my microservices</h2>
+<p>I own three NestJS microservices, each deployed as its own Vercel project with its own MongoDB database.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Responsibility</th>
+<th>Database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>notification-service</strong></td>
+<td>Event-driven notifications: listens to the domain events of all other services, decides who must be told, stores notifications, and serves the <strong>Server-Sent Events</strong> stream that pushes them live to the browser.</td>
+<td><code>notification_db</code></td>
+</tr>
+<tr>
+<td><strong>knowledge-service</strong></td>
+<td>Experience legacy (shared experiences and case studies), problems and solutions, comments, likes/saves/follows, related-content search and content reports for moderation.</td>
+<td><code>knowledge_db</code></td>
+</tr>
+<tr>
+<td><strong>media-service</strong></td>
+<td>File uploads for experiences (images, video, audio, PDF) with type/size limits, stored in GridFS, streamed back with HTTP range support.</td>
+<td><code>media_db</code> (GridFS bucket <code>uploads</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>notification-service is reached with message patterns (<code>notification.*</code>) plus an HTTP SSE route; knowledge and media are HTTP services behind the gateway.</p>
+<h2>2. Architecture diagram</h2>
+<p><img alt="Architecture of Shady Hany's services" src="diagrams/architecture-shady.png" /></p>
+<p>Green: my services and their own databases. Blue (dashed): teammates' services I integrate with. Purple: my real-time path. The browser and the Next.js server only talk to the API Gateway. On Vercel the services exchange message patterns over HTTPS (<code>POST /_rpc</code>) and events as webhooks (<code>POST /_events</code>); locally the same handlers run over TCP and Redis.</p>
+<h2>3. API endpoints</h2>
+<p>All public paths go through the API Gateway. Every route except the public read routes needs <code>Authorization: Bearer &lt;JWT&gt;</code>. Errors always look like <code>{"statusCode": 400, "message": "…"}</code>.</p>
+<h3>notification-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/notifications</code></td>
+<td>My notifications (ListNotificationsDto)</td>
+<td><code>?limit=40&amp;unread=true</code> → <code>{items[], unread}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/notifications/stream</code></td>
+<td><strong>SSE stream</strong> (StreamQueryDto)</td>
+<td><code>?access_token=&lt;JWT&gt;&amp;since=</code> → <code>text/event-stream</code>: <code>event: notifications</code> <code>data: {items[], unread}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/notifications/read-all</code></td>
+<td>Mark all as read</td>
+<td>→ <code>{"unread":0}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/notifications/:id/read</code></td>
+<td>Mark one as read</td>
+<td>→ <code>{"unread":3}</code></td>
+</tr>
+</tbody>
+</table>
+<h3>knowledge-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/experiences</code></td>
+<td>List/search experiences</td>
+<td><code>?q=&amp;category=&amp;sort=recent</code> → <code>{items[], total, people}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/experiences/facets</code></td>
+<td>Categories/fields for filters</td>
+<td>→ <code>{categories[], fields[]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/experiences/saved</code></td>
+<td>My saved experiences</td>
+<td>→ <code>{items[]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/experiences/:id</code></td>
+<td>One experience + comments + related</td>
+<td>→ <code>{experience, comments[], related[], people}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/experiences</code></td>
+<td>Share an experience (CreateExperienceDto)</td>
+<td><code>{"title","field","category","summary","challenge","approach","lessons"}</code> → experience</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/experiences/:id</code></td>
+<td>Edit my experience</td>
+<td><code>{"summary":"…"}</code> → experience</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/experiences/:id</code></td>
+<td>Delete my experience</td>
+<td>→ <code>{"deleted":true}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/experiences/:id/like</code></td>
+<td>Like / unlike</td>
+<td>→ <code>{"liked":true,"likeCount":4}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/experiences/:id/save</code></td>
+<td>Save / unsave</td>
+<td>→ <code>{"saved":true}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/experiences/:id/comments</code></td>
+<td>Comment (CreateResponseDto)</td>
+<td><code>{"kind":"comment","body":"…"}</code> → response</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/problems</code></td>
+<td>List problems</td>
+<td><code>?status=open</code> → <code>{items[], total}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/problems/:id</code></td>
+<td>Problem + responses + related experiences</td>
+<td>→ <code>{problem, responses[], related[], people}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/problems</code></td>
+<td>Ask for help (CreateProblemDto)</td>
+<td><code>{"title","field","category","context","challenge","tried","helpNeeded"}</code> → problem</td>
+</tr>
+<tr>
+<td>PATCH / DELETE</td>
+<td><code>/problems/:id</code></td>
+<td>Edit / delete my problem</td>
+<td>→ problem / <code>{"deleted":true}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/problems/:id/follow</code></td>
+<td>Follow a problem</td>
+<td>→ <code>{"following":true}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/problems/:id/responses</code></td>
+<td>Answer (CreateResponseDto)</td>
+<td><code>{"kind":"solution","body":"…"}</code> → response</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/problems/:id/accept</code></td>
+<td>Accept a solution (author)</td>
+<td><code>{"responseId"}</code> → problem <code>status:"solved"</code> + <code>problem.solved</code> event</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/responses/:id/helpful</code></td>
+<td>Mark helpful</td>
+<td>→ <code>{"helpful":true}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/search/related</code></td>
+<td>Related experiences for a text</td>
+<td><code>?text=</code> → <code>{items[]}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/reports</code></td>
+<td>Report content (CreateReportDto)</td>
+<td><code>{"targetType","targetId","reason"}</code> → report</td>
+</tr>
+</tbody>
+</table>
+<h3>media-service</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path (via the gateway)</th>
+<th>Purpose</th>
+<th>Request → Response (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/media</code></td>
+<td>Upload a file (raw body)</td>
+<td>headers <code>content-type</code>, <code>x-file-name</code> → <code>{id, url:"/media/med_…", kind, size}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/media/:id</code></td>
+<td>Stream a file (Range supported)</td>
+<td>→ bytes (<code>206 Partial Content</code> for ranges)</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/media/:id</code></td>
+<td>Delete my file</td>
+<td>→ <code>{"deleted":true}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Internal message patterns</strong> (gateway/services → my services): <code>notification.list</code>, <code>notification.read</code>, <code>notification.readAll</code>, <code>notification.unread</code> + HTTP <code>GET /notifications/stream</code>; knowledge-service and media-service expose REST routes (<code>/experiences</code>, <code>/problems</code>, <code>/responses</code>, <code>/reports</code>, <code>/media</code>).</p>
+<h3>Full examples (recorded from the running system)</h3>
+<p><strong>GET /notifications?limit=2</strong></p>
+<pre><code class="language-http">GET /notifications?limit=2
+Authorization: Bearer &lt;JWT&gt;
+</code></pre>
+<p>Response <code>200</code>:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;ntf_qjb0rss17414&quot;,
+      &quot;userId&quot;: &quot;usr_vc7ie1kshd5p&quot;,
+      &quot;type&quot;: &quot;exchange&quot;,
+      &quot;title&quot;: &quot;Ahmed Nabil wants to learn Python for beginners&quot;,
+      &quot;body&quot;: &quot;Credits are already reserved for this session.&quot;,
+      &quot;link&quot;: &quot;/exchanges/exc_udgvqlamis8u&quot;,
+      &quot;actorName&quot;: &quot;Ahmed Nabil&quot;,
+      &quot;read&quot;: false,
+      &quot;createdAt&quot;: &quot;2026-12-21T22:24:08.197Z&quot;
+    },
+    &quot;… 1 more&quot;
+  ],
+  &quot;unread&quot;: 25
+}
+</code></pre>
+<p><strong>POST /experiences</strong></p>
+<pre><code class="language-http">POST /experiences
+Authorization: Bearer &lt;JWT&gt;
+{
+  &quot;title&quot;: &quot;How I organised my first study group&quot;,
+  &quot;field&quot;: &quot;Education&quot;,
+  &quot;category&quot;: &quot;Education &amp; Teaching&quot;,
+  &quot;summary&quot;: &quot;Small weekly goals kept six students motivated for a whole term.&quot;,
+  &quot;challenge&quot;: &quot;Students joined with different levels and lost interest after two weeks.&quot;,
+  &quot;approach&quot;: &quot;We met every Thursday, each session had one small goal and a different student explained it.&quot;,
+  &quot;lessons&quot;: &quot;Give every session one small, visible goal and rotate who explains.&quot;,
+  &quot;tags&quot;: [
+    &quot;study&quot;,
+    &quot;teaching&quot;
+  ]
+}
+</code></pre>
+<p>Response <code>201</code>:</p>
+<pre><code class="language-json">{
+  &quot;kind&quot;: &quot;experience&quot;,
+  &quot;title&quot;: &quot;How I organised my first study group&quot;,
+  &quot;field&quot;: &quot;Education&quot;,
+  &quot;industry&quot;: &quot;&quot;,
+  &quot;category&quot;: &quot;Education &amp; Teaching&quot;,
+  &quot;summary&quot;: &quot;Small weekly goals kept six students motivated for a whole term.&quot;,
+  &quot;situation&quot;: &quot;&quot;,
+  &quot;challenge&quot;: &quot;Students joined with different levels and lost interest after two weeks.&quot;,
+  &quot;approach&quot;: &quot;We met every Thursday, each session had one small goal and a different student explaine…&quot;,
+  &quot;lessons&quot;: &quot;Give every session one small, visible goal and rotate who explains.&quot;,
+  &quot;…&quot;: &quot;14 more fields&quot;
+}
+</code></pre>
+<p><strong>POST /reports</strong></p>
+<pre><code class="language-http">POST /reports
+Authorization: Bearer &lt;JWT&gt;
+{
+  &quot;targetType&quot;: &quot;experience&quot;,
+  &quot;targetId&quot;: &quot;exp_w3k5xeh6anap&quot;,
+  &quot;reason&quot;: &quot;spam&quot;,
+  &quot;details&quot;: &quot;Documentation example report&quot;
+}
+</code></pre>
+<p>Response <code>201</code>:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;rpt_pvymk4mkj7ek&quot;,
+  &quot;status&quot;: &quot;open&quot;
+}
+</code></pre>
+<h2>4. Database schemas</h2>
+<p>Each service owns its database; no other service reads it directly (database-per-service). Documents use string ids (<code>usr_…</code>, <code>msg_…</code>) instead of exposing MongoDB <code>_id</code>.</p>
+<p><em>Database <code>notification_db</code></em></p>
+<p><strong>Collection <code>notifications</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>unique</td>
+</tr>
+<tr>
+<td><code>userId</code></td>
+<td>string</td>
+<td>index {userId, createdAt}</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>welcome · credits · exchange · mentorship · problem · experience · community</td>
+</tr>
+<tr>
+<td><code>title, body, link</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>actorName</code></td>
+<td>string?</td>
+<td></td>
+</tr>
+<tr>
+<td><code>read</code></td>
+<td>boolean</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dedupeKey</code></td>
+<td>string?</td>
+<td>unique sparse: a re-delivered event never creates a duplicate</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>ISO date</td>
+<td>the SSE cursor</td>
+</tr>
+<tr>
+<td><code>createdAtDate</code></td>
+<td>Date</td>
+<td>TTL index: kept 180 days</td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>knowledge_db</code></em></p>
+<p><strong>Collection <code>experiences</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, authorId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>enum</td>
+<td>experience · case_study</td>
+</tr>
+<tr>
+<td><code>title, field, industry, category, summary</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>situation, challenge, approach, lessons, advice</code></td>
+<td>string</td>
+<td>the structured story</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>string[]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>media</code></td>
+<td>object[]</td>
+<td>{id, url, kind, name, size} from media-service</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>published · hidden · removed</td>
+</tr>
+<tr>
+<td><code>views, likeCount, saveCount, commentCount</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>likes</code></td>
+<td>string[]</td>
+<td>user ids</td>
+</tr>
+<tr>
+<td><code>createdAt, updatedAt</code></td>
+<td>ISO date</td>
+<td>weighted text index <code>experience_text</code> (title, tags, field, summary, …)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>knowledge_db</code></em></p>
+<p><strong>Collection <code>problems</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, authorId, title, field, category</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>context, challenge, tried, helpNeeded</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>string[]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>urgency</code></td>
+<td>enum</td>
+<td>low · normal · high</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>open · solved</td>
+</tr>
+<tr>
+<td><code>acceptedResponseId</code></td>
+<td>string?</td>
+<td></td>
+</tr>
+<tr>
+<td><code>followers</code></td>
+<td>string[]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>views, responseCount</code></td>
+<td>number</td>
+<td>text index <code>problem_text</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>knowledge_db</code></em></p>
+<p><strong>Collection <code>responses</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, targetType, targetId, authorId</code></td>
+<td>string</td>
+<td>targetType: problem · experience</td>
+</tr>
+<tr>
+<td><code>parentId</code></td>
+<td>string?</td>
+<td>threaded replies</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>enum</td>
+<td>comment · solution · experience · question</td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>linkedExperienceId</code></td>
+<td>string?</td>
+<td></td>
+</tr>
+<tr>
+<td><code>helpful</code></td>
+<td>string[]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>helpfulCount</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>accepted</code></td>
+<td>boolean</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>knowledge_db</code></em></p>
+<p><strong>Collection <code>saves</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>userId, experienceId</code></td>
+<td>string</td>
+<td>compound unique index — who saved what (follows are stored in problems.followers)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>knowledge_db</code></em></p>
+<p><strong>Collection <code>reports</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id, reporterId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>targetType</code></td>
+<td>enum</td>
+<td>experience · problem · response · community_post · user</td>
+</tr>
+<tr>
+<td><code>targetId, reason, details</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td>open · dismissed · actioned</td>
+</tr>
+<tr>
+<td><code>resolution, resolvedBy, resolvedAt</code></td>
+<td>string?</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>media_db</code></em></p>
+<p><strong>Collection <code>files</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>unique, <code>med_…</code></td>
+</tr>
+<tr>
+<td><code>ownerId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name, type, kind</code></td>
+<td>string</td>
+<td>kind: image · video · audio · document</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>number</td>
+<td>bytes</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>ISO date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Database <code>media_db</code></em></p>
+<p><strong>Collection <code>uploads.files / uploads.chunks</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filename</code></td>
+<td>string</td>
+<td>= file id; GridFS stores the bytes in 255 KB chunks</td>
+</tr>
+<tr>
+<td><code>length, uploadDate, metadata.type</code></td>
+<td></td>
+<td>managed by the MongoDB driver</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Real-time feature — Server-Sent Events (SSE)</h2>
+<p><strong>Method:</strong> Server-Sent Events (SSE)</p>
+<p><strong>Why this method</strong></p>
+<p>Notifications only flow <strong>from the server to the browser</strong>, which is exactly what SSE is made for: one
+long-lived HTTP response (<code>text/event-stream</code>) that the server writes events into. The browser's built-in
+<code>EventSource</code> reconnects automatically and resends the last event id, so nothing is lost when the stream
+ends — important on Vercel, where a function may run at most 60 s. It needs no extra library and,
+unlike WebSockets, works on serverless hosting. The stream reads from MongoDB, so any instance can serve it.</p>
+<p><strong>Event flow</strong></p>
+<ol>
+<li>After sign-in the web app (RealtimeProvider in <code>components/providers.tsx</code>) opens
+   <code>new EventSource(API + "/notifications/stream?access_token=&lt;JWT&gt;")</code> (EventSource cannot send headers).</li>
+<li>The API Gateway's <code>JwtGuard</code> accepts the token from the query <strong>only for <code>/stream</code> routes</strong>, then the
+   <code>NotificationRoutes.stream</code> handler opens the internal stream of notification-service and pipes the bytes through.</li>
+<li>notification-service (<code>@Sse('stream')</code> in <code>notifications.stream.controller.ts</code>, guarded by <code>InternalOnlyGuard</code> + <code>ActorGuard</code>)
+   returns an RxJS Observable: every 2 s it checks MongoDB for notifications newer than the cursor and the unread count.</li>
+<li>Meanwhile another service publishes an event — e.g. Ahmed's exchange-service emits <code>exchange.requested</code>. It arrives
+   at notification-service as a webhook (<code>POST /_events</code>), which stores a notification for the teacher.</li>
+<li>The next check finds it and writes <code>event: notifications</code>, <code>id: &lt;createdAt&gt;</code>, <code>data: {"items":[…],"unread":4}</code>.</li>
+<li>The browser updates the bell badge, shows a toast and refreshes the notifications page.</li>
+<li>After 50 s the stream ends; EventSource reconnects with <code>Last-Event-ID</code>, so the stream resumes exactly where it stopped.</li>
+</ol>
+<p><img alt="Server-Sent Events (SSE) in action" src="screenshots/shady-csr-notifications-sse.jpg" /></p>
+<p><strong>How to test it</strong></p>
+<ul>
+<li>Sign in as a member, keep any page open (the header shows <strong>Live</strong>). From another browser, as a second member,
+  request an exchange with the first member: a toast and the badge update appear within ~2 s, without reload.</li>
+<li>With curl (shows the raw stream):</li>
+</ul>
+<pre><code class="language-bash">curl -N &quot;$API/notifications/stream?access_token=$TOKEN&quot;
+# event: notifications
+# id: 2026-12-21T22:10:54.245Z
+# retry: 1000
+# data: {&quot;items&quot;:[],&quot;unread&quot;:3}
+</code></pre>
+<ul>
+<li>Automated: the smoke test step <em>"the notification stream (SSE) sends the unread count"</em> passes, and the browser test
+  measured the toast <strong>1.8 s</strong> after the exchange request.</li>
+</ul>
+<p><strong>Code:</strong> <code>apps/services/notification-service/src/notifications/notifications.stream.controller.ts</code>, <code>notifications.service.ts</code> (<code>stream</code>), <code>dto/stream-query.dto.ts</code>; gateway <code>apps/api-gateway/src/routes/misc.routes.ts</code> (<code>GET notifications/stream</code>) and <code>core/auth.ts</code> (query token); client <code>apps/client/components/providers.tsx</code>, <code>app/notifications/page.tsx</code>.</p>
+<p>The team uses three different methods: long polling (Amr), Server-Sent Events (Shady), short polling (Ahmed).</p>
+<h2>6. Next.js pages and rendering methods</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Method</th>
+<th>How it is built</th>
+<th>Why this method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/notifications</code></td>
+<td><strong>CSR</strong></td>
+<td><code>'use client'</code>; data from <code>/notifications</code> in the browser, live updates from the EventSource</td>
+<td>Private per-user list that changes live; no SEO value</td>
+</tr>
+<tr>
+<td><code>/explore/experiences/[id]</code></td>
+<td><strong>SSR</strong></td>
+<td><code>dynamic = "force-dynamic"</code>, server <code>fetch(…, {cache:"no-store"})</code> to <code>/experiences/:id</code>, plus <code>generateMetadata</code></td>
+<td>Views, likes and comments must be current; the full story is in the HTML for search engines and link previews</td>
+</tr>
+<tr>
+<td><code>/explore/experiences</code></td>
+<td><strong>ISR</strong></td>
+<td><code>revalidate = 60</code> + <code>fetch(…, {next:{revalidate:60}})</code></td>
+<td>Same list for everyone; regenerated in the background so new posts appear within a minute while pages stay static-fast</td>
+</tr>
+<tr>
+<td><code>/guides/sharing-knowledge</code></td>
+<td><strong>SSG</strong></td>
+<td><code>generateStaticParams()</code> + <code>force-static</code></td>
+<td>Editorial content, changes only with a deployment</td>
+</tr>
+</tbody>
+</table>
+<p>Every server-rendered page shows a badge with its method and generation time. The build output confirms the methods: <code>ƒ</code> dynamic (SSR), <code>○ … 1m</code> revalidated static (ISR), <code>●</code> generated with <code>generateStaticParams</code> (SSG).</p>
+<p><img alt="shady-csr-notifications-sse" src="screenshots/shady-csr-notifications-sse.jpg" /></p>
+<p><img alt="shady-ssr-experience" src="screenshots/shady-ssr-experience.jpg" /></p>
+<p><img alt="shady-isr-experiences" src="screenshots/shady-isr-experiences.jpg" /></p>
+<p><img alt="shady-ssg-guide" src="screenshots/shady-ssg-guide.jpg" /></p>
+<h2>7. NestJS building blocks — where each one is used</h2>
+<h3>notification-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/notification-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/notification-service/src/notifications/notifications.controller.ts</code>, <code>apps/services/notification-service/src/notifications/notifications.stream.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/notification-service/src/notifications/notifications.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>ListNotificationsDto</code>, <code>StreamQueryDto</code> (in <code>apps/services/notification-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>), <code>ParseIdPipe</code> on every <code>:id</code> route parameter</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>ActorGuard</code> on member handlers; <code>InternalOnlyGuard</code> + <code>ActorGuard</code> on the SSE controller</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/notification-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<h3>knowledge-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/knowledge-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/knowledge-service/src/knowledge/experiences.controller.ts</code>, <code>apps/services/knowledge-service/src/knowledge/problems.controller.ts</code>, <code>apps/services/knowledge-service/src/knowledge/reports.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/knowledge-service/src/knowledge/knowledge.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>CreateExperienceDto</code>, <code>CreateProblemDto</code>, <code>CreateResponseDto</code>, <code>CreateReportDto</code> (in <code>apps/services/knowledge-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>), <code>ParseIdPipe</code> on every <code>:id</code> route parameter</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>InternalOnlyGuard</code> (global) + <code>ActorGuard</code> on create/answer/report routes</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/knowledge-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<h3>media-service</h3>
+<table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>Where (file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>apps/services/media-service/src/app.module.ts</code> (imports DatabaseModule, EventBusModule; registers controllers + providers)</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>apps/services/media-service/src/media/media.controller.ts</code></td>
+</tr>
+<tr>
+<td>Service (provider)</td>
+<td><code>apps/services/media-service/src/media/media.service.ts</code></td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td><code>(raw upload: validated in MediaService — type + size)</code> (in <code>apps/services/media-service/src/…/dto/</code>)</td>
+</tr>
+<tr>
+<td>Pipes</td>
+<td><code>ZodValidationPipe</code> (<code>@Payload(new ZodValidationPipe(Dto))</code> / <code>@Body(...)</code>), <code>ParseIdPipe</code> on every <code>:id</code> route parameter</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>InternalOnlyGuard</code> (global) + <code>ActorGuard</code> on upload and delete</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td><code>LoggingInterceptor</code> on the controller class (<code>@UseInterceptors</code>)</td>
+</tr>
+<tr>
+<td>Entry points</td>
+<td><code>apps/services/media-service/src/service.ts</code> (start options), <code>src/main.ts</code> (server), <code>api/index.js</code> (Vercel)</td>
+</tr>
+</tbody>
+</table>
+<p>The reusable blocks live in <code>packages/service-kit/src/building-blocks.ts</code> and are applied in each
+service's controllers. Validation rules are written once, in the DTO, and enforced by the pipe before
+the handler runs. Example of all blocks together (<code>messaging.controller.ts</code>):</p>
+<pre><code class="language-ts">@Controller()
+@UseInterceptors(LoggingInterceptor)                      // interceptor: logs + times every handler
+export class MessagingController {
+  constructor(private readonly m: MessagingService) {}   // service injected by the module
+  @MessagePattern(MESSAGING.send) @UseGuards(ActorGuard)  // guard: only a signed-in user
+  send(@Payload(new ZodValidationPipe(SendMessageDto)) dto: SendMessageDto) {   // pipe + DTO
+    return this.m.send(requireActor(dto.actor), dto);
+  }
+}
+</code></pre>
+<p>Proof that they run (real responses through the gateway):</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Request</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipe + DTO</td>
+<td><code>POST /conversations/:id/messages</code> with <code>{"body":"   "}</code></td>
+<td><code>400 {"message":"body: Message cannot be empty"}</code></td>
+</tr>
+<tr>
+<td>Pipe + DTO</td>
+<td><code>GET /conversations/:id/poll?after=yesterday</code></td>
+<td><code>400 {"message":"after: Invalid ISO datetime"}</code></td>
+</tr>
+<tr>
+<td>Pipe (id)</td>
+<td><code>GET /experiences/bad id!</code></td>
+<td><code>400 {"message":"Invalid id"}</code></td>
+</tr>
+<tr>
+<td>Guard</td>
+<td><code>POST /_rpc</code> (messaging.send) without a user</td>
+<td><code>401 {"message":"Authentication required"}</code></td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>any call</td>
+<td>log line <code>[Handler] MessagingController.send 4ms</code></td>
+</tr>
+</tbody>
+</table>
+<h2>8. Integration with teammates</h2>
+<table>
+<thead>
+<tr>
+<th>With</th>
+<th>Teammate</th>
+<th>How</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exchange-service → <strong>notification-service</strong></td>
+<td>Ahmed Alaa</td>
+<td>events <code>exchange.requested/accepted/declined/cancelled/completed/disputed/resolved</code></td>
+<td>Each member involved gets a notification, pushed live over my SSE stream.</td>
+</tr>
+<tr>
+<td>wallet-service → <strong>notification-service</strong></td>
+<td>Ahmed Alaa</td>
+<td>event <code>wallet.credited</code></td>
+<td>"You earned N credits" notification.</td>
+</tr>
+<tr>
+<td>community-service → <strong>notification-service</strong></td>
+<td>Ahmed Alaa</td>
+<td>events <code>community.joined</code>, <code>community.posted</code></td>
+<td>Owners/members are told about new members and posts.</td>
+</tr>
+<tr>
+<td>mentorship-service → <strong>notification-service</strong></td>
+<td>Amr Yasser</td>
+<td>events <code>mentorship.requested/responded/session.scheduled/feedback</code></td>
+<td>Mentor/mentee notifications.</td>
+</tr>
+<tr>
+<td><strong>knowledge-service</strong> → wallet-service</td>
+<td>Ahmed Alaa</td>
+<td>event <code>problem.solved</code> (webhook)</td>
+<td>When an author accepts a solution, Ahmed's wallet gives the helper <strong>1 contribution credit</strong>.</td>
+</tr>
+<tr>
+<td><strong>knowledge-service</strong> ↔ ai-service</td>
+<td>Amr Yasser</td>
+<td>gateway composition <code>POST /ai/problem-assist</code></td>
+<td>Amr's AI extracts keywords, then my <code>GET /search/related</code> finds related experiences.</td>
+</tr>
+<tr>
+<td><strong>knowledge-service</strong> → profile-service</td>
+<td>Amr Yasser</td>
+<td>gateway <code>profile.batch</code></td>
+<td>Author names and avatars on every experience/problem.</td>
+</tr>
+</tbody>
+</table>
+<p>Example: a member accepts a solution (<code>POST /problems/:id/accept</code>) → knowledge-service stores <code>status:"solved"</code> and publishes
+<code>problem.solved</code> → Ahmed's wallet-service credits the helper and publishes <code>wallet.credited</code> → my notification-service stores
+"You earned a credit" → the helper's browser receives it through the SSE stream.</p>
+<p>Contracts are shared in <code>packages/contracts</code> (message patterns, event names and payload types), so a change in one service is checked by the TypeScript compiler in every service that uses it.</p>
+<h2>9. Deployment</h2>
+<p><strong>Platform:</strong> Vercel (every app is its own Vercel project built from this monorepo) · <strong>Database:</strong> MongoDB Atlas, one database per service · <strong>Builds:</strong> <code>turbo run build --filter=&lt;app&gt;</code> · <strong>Functions:</strong> <code>api/index.js</code> + <code>vercel.json</code> in each app.</p>
+<h3>My services</h3>
+<table>
+<thead>
+<tr>
+<th>Vercel project</th>
+<th>Deployed URL</th>
+<th>Environment variables (names only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>skillbridge-…-notification</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-knowledge</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-media</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Shared (team)</h3>
+<table>
+<thead>
+<tr>
+<th>Vercel project</th>
+<th>Deployed URL</th>
+<th>Environment variables (names only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>skillbridge-…-gateway (shared)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>FRONTEND_ORIGIN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>AUTH_SERVICE_URL</code>, <code>PROFILE_SERVICE_URL</code>, <code>MENTORSHIP_SERVICE_URL</code>, <code>MESSAGING_SERVICE_URL</code>, <code>AI_SERVICE_URL</code>, <code>NOTIFICATION_SERVICE_URL</code>, <code>KNOWLEDGE_SERVICE_URL</code>, <code>MEDIA_SERVICE_URL</code>, <code>EXCHANGE_SERVICE_URL</code>, <code>WALLET_SERVICE_URL</code>, <code>COMMUNITY_SERVICE_URL</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-auth (shared)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>TRANSPORT</code>, <code>MONGODB_URI</code>, <code>INTERNAL_TOKEN</code>, <code>EVENT_SUBSCRIBER_URLS</code>, <code>JWT_SECRET</code>, <code>ADMIN_EMAILS (optional)</code></td>
+</tr>
+<tr>
+<td>skillbridge-…-web (shared, Next.js)</td>
+<td><em>(added after deployment)</em></td>
+<td><code>NEXT_PUBLIC_API_URL</code>, <code>API_INTERNAL_URL</code></td>
+</tr>
+</tbody>
+</table>
+<p>Secrets (<code>MONGODB_URI</code>, <code>JWT_SECRET</code>, <code>INTERNAL_TOKEN</code>, <code>ANTHROPIC_API_KEY</code>) are stored only as encrypted Vercel environment variables. All projects are created and configured by <code>node deploy/vercel/deploy.mjs</code>; <code>--check</code> re-tests every <code>/health</code> URL.</p>
+<p>Health check: <em>(added after deployment)</em>/health lists every service and its status.</p>
+<h2>10. Run and test locally</h2>
+<p><strong>Requirements:</strong> Node.js 22+, Docker Desktop (for MongoDB and Redis).</p>
+<pre><code class="language-bash">git clone https://github.com/amryasser017/service-project.git &amp;&amp; cd service-project
+docker compose up -d mongo redis     # databases + broker for local mode
+npm install
+npm run build
+npm run dev                          # 11 services + gateway (:4000) + web app (:3000)
+npm run seed                         # demo members, skills, experiences, communities
+</code></pre>
+<p>Open http://localhost:3000 and sign in with a seeded member (for example <code>laila@skillbridge.dev</code> /
+<code>SkillBridge2026!</code>). The health of every service is at http://localhost:4000/health.</p>
+<p><strong>Run exactly like Vercel (HTTP transport, no Redis):</strong> set <code>TRANSPORT=http</code> and the <code>*_SERVICE_URL</code>
+variables; each service then accepts its message patterns on <code>POST /_rpc</code> and events on <code>POST /_events</code>.
+Every app also has <code>api/index.js</code> (the serverless entry) and <code>vercel.json</code>; <code>npx vercel build</code> in an
+app folder produces the same function Vercel deploys.</p>
+<p><strong>Automated tests</strong></p>
+<pre><code class="language-bash">npm run test:smoke                   # 23 end-to-end checks through the gateway (incl. long polling + SSE)
+cd qa/api-tests &amp;&amp; npx jest          # 60 API tests (Jest + Supertest)
+</code></pre>
+<p><strong>Screenshots</strong></p>
+<p><img alt="Health of all services" src="screenshots/health.jpg" /></p>
+<p><img alt="Rendering methods of the team" src="screenshots/explore-index.jpg" /></p>
+<p>My real-time feature running locally is shown in section 5, and my pages in section 6.</p></body></html>
