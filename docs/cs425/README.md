@@ -13,6 +13,8 @@ database schemas, real-time feature, Next.js rendering, NestJS building blocks, 
 
 Shared by the team: Next.js web app (`apps/client`), API Gateway (`apps/api-gateway`), auth-service.
 
+**مراجعة سريعة بالعربي:** [CS425_Quick_Review_AR.pdf](CS425_Quick_Review_AR.pdf)
+
 Regenerate (e.g. after deployment, when `deploy/vercel/urls.json` exists):
 
 ```bash
