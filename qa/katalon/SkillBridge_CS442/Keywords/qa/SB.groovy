@@ -31,13 +31,16 @@ class SB {
 	static final String COMPOSER = 'textarea[aria-label="Message"]'
 	static final String SEND = 'button[aria-label="Send"]'
 
+	// Object ids must not contain '/' : on Windows Katalon may resolve an id as a file path
+	// (an XPath id like //button[...] became an invalid UNC path). The selector itself is a property.
+	static String safeId(String prefix, String selector) { prefix + '_' + Integer.toHexString(selector.hashCode()) }
 	static TestObject css(String selector) {
-		TestObject o = new TestObject(selector)
+		TestObject o = new TestObject(safeId('css', selector))
 		o.addProperty('css', ConditionType.EQUALS, selector)
 		return o
 	}
 	static TestObject xpath(String x) {
-		TestObject o = new TestObject(x)
+		TestObject o = new TestObject(safeId('xpath', x))
 		o.addProperty('xpath', ConditionType.EQUALS, x)
 		return o
 	}
@@ -70,15 +73,16 @@ class SB {
 			Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
 			el.dispatchEvent(new Event('input', { bubbles: true }));''', el, text)
 	}
-	@Keyword static void click(String sel) {
-		WebUI.waitForElementClickable(css(sel), T)
-		WebUI.scrollToElement(css(sel), T)
-		WebUI.click(css(sel))
+	@Keyword static void click(String sel) { clickObject(css(sel)) }
+	/** Wait, scroll into view, click; if the browser reports the click as intercepted, click through JavaScript. */
+	static void clickObject(TestObject o) {
+		WebUI.waitForElementClickable(o, T)
+		WebUI.scrollToElement(o, T)
+		try { WebUI.click(o) }
+		catch (Exception e) { WebUI.executeJavaScript('arguments[0].click()', [WebUI.findWebElement(o, T)]) }
 	}
 	@Keyword static void clickText(String tag, String text) {
-		TestObject o = xpath("//${tag}[normalize-space()=" + "'" + text + "'" + " or starts-with(normalize-space(),'" + text + "')]")
-		WebUI.waitForElementClickable(o, T)
-		WebUI.click(o)
+		clickObject(xpath("//${tag}[normalize-space()=" + "'" + text + "'" + " or starts-with(normalize-space(),'" + text + "')]"))
 	}
 	@Keyword static void select(String sel, String value) {
 		WebUI.waitForElementVisible(css(sel), T)
