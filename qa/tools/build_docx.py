@@ -211,7 +211,7 @@ def build_strategy(tpl, out):
         '10. Testing metrics': [f"Test cases planned {k['total']}, executed {k['executed']}, passed {k['passed']}, failed {k['failed']}, not run {k['notrun']}.", f"Pass rate of executed cases: {k['passed'] / k['executed']:.1%}. Defects found: {len(DEFECTS)} ({sum(d['status'] == 'Closed' for d in DEFECTS)} fixed and verified, {sum(d['status'] == 'Open' for d in DEFECTS)} open, {sum(d['status'] == 'Deferred' for d in DEFECTS)} deferred).", 'Defect density: defects per module; defect removal efficiency per cycle; automation coverage = automated cases / planned cases (100% of planned cases are automated).'],
         '11. Requirement Traceability Matrix': [('table', ['Requirement (module)', 'Owner', 'Katalon', 'Selenium', 'API'], [[m, f"{sid} {s['name']}", f"{sid}-KAT-{a:02d}..{b:02d}", f"{sid}-SEL-{a:02d}..{b:02d}", f"{sid}-API-{a:02d}..{b:02d}"] for sid, s in STUDENTS.items() for m, (a, b) in zip(s['modules'], [(1, 10), (11, 20)])], [4, 4, 3, 3, 3])],
         '13. Reporting tool': ['Defects are tracked in the Defect-Triage.xlsx template (03_Defects) with one bug report per defect (Sample-Bug-Report-Template). JIRA was not available for this course project.'],
-        '14 Test summary': [f"Selenium: 60 cases executed, API (Jest + Postman): 60 cases executed, Katalon: 60 cases scripted. Final cycle: {k['passed']} passed, {k['failed']} failed (linked to DEF-002 and the open chat items). Details in Test-Summary-Report.xlsx."],
+        '14 Test summary': [f"Selenium: 60 cases executed, API (Jest + Postman): 60 cases executed, Katalon (Katalon Studio 11.8): 60 cases executed. Final cycle: {k['passed']} passed, {k['failed']} failed (linked to DEF-002 and the open chat items). Details in Test-Summary-Report.xlsx."],
     }
     for h, paras in S.items():
         replace_section(doc, h, paras, stop_styles=('Heading 1',), keep_tables=False, stop_regex=r'^\d+[\. ]')
@@ -281,7 +281,7 @@ def build_plan(tpl, out):
     replace_section(doc, 'Functional   Scope', ['Functional areas and sub-areas in scope:'], keep_tables=True)
     replace_section(doc, 'Non Functional Scope', ['Non functional areas (bonus):'], keep_tables=True)
     replace_section(doc, 'Out of Scope', ['Not tested in this plan:'], keep_tables=True)
-    replace_section(doc, 'Testing Exclusions', ['Katalon cases are scripted but are executed on a team laptop with Katalon Studio (the Linux CI container cannot run Katalon). Email delivery and production deployment are excluded.'])
+    replace_section(doc, 'Testing Exclusions', ['Katalon suites run in Katalon Studio on a team laptop (Windows), because the Linux CI container cannot run Katalon Studio; in CI the same scripts are pre-validated with a Katalon-API shim. Email delivery and production deployment are excluded.'])
     replace_section(doc, 'Detailed Test Approach', ['Black-box testing driven by one case specification (qa/spec/cases.py). For every module each student wrote 10 Katalon, 10 Selenium and 10 API cases using EP and BVA. UI tools use stable locators (id, aria-label, data-testid) and explicit waits only. API cases run twice: as a Postman collection (newman) and as Jest code with identical IDs. All cases run against a local environment reset by qa/setup/accounts.mjs.'])
     replace_section(doc, 'Naming Conventions', ['Test case ID: Sn-TOOL-nn, n = student (S1..S3), TOOL = KAT | SEL | API, nn = 01-10 first module, 11-20 second module. The same ID is used in Excel, Katalon (test case name), Selenium (runTest id), Postman (request name) and Jest (test title). Scenario IDs: TS-Sn-nn. Defects: DEF-nnn.'])
     replace_section(doc, 'Test Case Design', ['Each input is split into valid and invalid equivalence classes and tested at min-1, min, max, max+1 (see each student\'s design explanation in 02_Test_Cases). Every API module has 6-8 negative cases (requirement: at least 2). Real-time chat is tested with two browsers. Regression = full re-run of the automated suites on every new build.'])
@@ -457,10 +457,10 @@ def build_execution(sid, out, shots):
             rows.append([m, TOOLS[tool], len(st), st.count('Pass'), st.count('Fail'), st.count('Not Run')])
     new_table(doc, ['Module', 'Tool', 'Cases', 'Pass', 'Fail', 'Not run'], rows, [3.5, 5, 1.5, 1.5, 1.5, 2])
     doc.add_paragraph()
-    doc.add_paragraph('Katalon cases are scripted (04_Katalon) and must be executed in Katalon Studio; attach the exported Katalon report next to this document after running them.')
+    doc.add_paragraph('Katalon cases were executed in Katalon Studio 11.8 on Windows (Chrome); the exported suite reports are in 04_Katalon/reports.')
     heading(doc, 'Case results', 1)
     rows = []
-    for c in [c for c in CASES if c['owner'] == sid and c['tool'] != 'KAT']:
+    for c in [c for c in CASES if c['owner'] == sid]:
         a, st, d, cm = outcome(c)
         rows.append([c['id'], c['desc'], st, d, (cm or '')[:140]])
     new_table(doc, ['ID', 'Case', 'Status', 'Defect', 'Notes'], rows, [2.3, 6, 1.5, 1.6, 6], font=7)

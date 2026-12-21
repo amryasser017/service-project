@@ -7,6 +7,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'spec')); sys.path.insert(0, HERE)
 from cases import CASES, STUDENTS, TOOLS
 from results import load, DEFECTS, DEFECT_OF
+import json as _json
+_KF = os.path.join(HERE, '..', 'results', 'katalon-studio.json')
+KATALON = _json.load(open(_KF)) if os.path.exists(_KF) else None
 
 TODAY = datetime.date(2026, 12, 20)
 TEAM = 'SkillBridge'
@@ -23,8 +26,15 @@ def outcome(c):
     i, tool = c['id'], c['tool']
     d = DEFECT_OF.get(i, '')
     if tool == 'KAT':
-        return ('Not executed yet - run the suite in Katalon Studio and record the result here.', 'Not Run', '',
-                'Script in 04_Katalon. Pre-validated: executed on Chrome with a Katalon-API shim (04_Katalon/script-validation) and passed; record the Katalon Studio result here after running the suite.')
+        K = KATALON
+        if not K:
+            return ('Not executed yet - run the suite in Katalon Studio and record the result here.', 'Not Run', '', 'Script in 04_Katalon.')
+        suite = f"{c['owner']}_{STUDENTS[c['owner']]['name'].split()[0]}_{c['suite'].replace(' ', '_')}"
+        r = K['suites'].get(suite, {})
+        note = f"{K['tool']}, {K['environment'].split(',')[0]}, Chrome, {K['executedOn']}: suite {suite} {r.get('passed', 0)}/10 passed. Report: 04_Katalon/reports."
+        if suite == 'S3_Amr_Chat':
+            note += ' ' + (r['history'] if i == 'S3-KAT-01' else 'Suite re-run after the S3-KAT-01 script fix (see S3-KAT-01).')
+        return ('As expected: ' + c['expected'], 'Pass', '', note)
     if tool == 'SEL':
         r1, r2 = R['cycle1']['SEL'].get(i), R['cycle2']['SEL'].get(i)
         r = r2 or r1
@@ -240,7 +250,7 @@ def build_status(tpl_dir, out):
     wb = load_workbook(os.path.join(tpl_dir, 'Status-Report.xlsx')); cover(wb['Cover'], 'status report')
     ws = wb['STATUS REPORT']; k = counts()
     crit_open = sum(1 for d in DEFECTS if d['severity'] in ('High', 'Critical') and d['status'] not in ('Closed',))
-    vals = {'C2': 'On time (Katalon execution pending on a Katalon Studio machine)', 'C3': k['total'], 'C4': 3, 'C5': 8,
+    vals = {'C2': 'Completed on time', 'C3': k['total'], 'C4': 3, 'C5': 8,
             'B7': f'Status of {TODAY:%d %B %Y} (cycle 2, build 1.0.1)', 'C8': k['total'], 'C9': k['executed'], 'C10': k['executed'] + 120,
             'C11': len(DEFECTS), 'C12': len(DEFECTS), 'C13': crit_open,
             'C16': k['total'], 'C17': k['executed'], 'C18': round(k['passed'] / k['executed'], 3), 'C19': round(len(DEFECTS) / 8, 2),
@@ -251,7 +261,7 @@ def build_status(tpl_dir, out):
     ws['B18'] = 'Pass percentage of executed test cases'
     ws['B22'] = 'Notes'; ws['B22'].font = Font(bold=True)
     ws['B23'] = (f"Selenium and API (Jest + Postman) cases executed twice: cycle 1 on build 1.0.0 found DEF-001 and DEF-003 (fixed) plus DEF-002/DEF-004; "
-                 f"DEF-006 (events lost with a custom Redis port) was found while installing on Windows and fixed in 1.0.1; cycle 2 on build 1.0.1 = retest + full regression. {k['notrun']} Katalon cases are scripted, pre-validated on Chrome, and pending execution in Katalon Studio. Bonus security testing found DEF-005.")
+                 f"DEF-006 (events lost with a custom Redis port) was found while installing on Windows and fixed in 1.0.1; cycle 2 on build 1.0.1 = retest + full regression. Katalon: 60 cases executed in Katalon Studio 11.8 on Windows (60/60 passed after fixing one test-script issue in S3-KAT-01). Bonus security testing found DEF-005.")
     ws['B23'].alignment = WRAP
     wb.save(out)
 
@@ -260,11 +270,11 @@ def build_summary(tpl_dir, out):
     wb = load_workbook(os.path.join(tpl_dir, 'Test-Summary-Report.xlsx')); cover(wb['Cover'], 'test summary report')
     ws = wb['TEST SUMMARY REPORT']; k = counts(); T = k['total']
     rows = {6: (T, 1, 'Planned: 3 students x 2 modules x 3 tools x 10 cases'),
-            7: (k['executed'], k['executed'] / T, 'Selenium 60 + API 60 executed (cycle 2). Katalon 60 pending.'),
+            7: (k['executed'], k['executed'] / T, 'Selenium 60 + API 60 (cycle 2) + Katalon 60 (Katalon Studio) executed'),
             8: (T, 1, 'All cases peer-reviewed inside the team; IDs cross-checked by tools/check_ids.py'),
             9: (k['passed'], k['passed'] / T, 'Passed in the final cycle'),
-            10: (k['failed'], k['failed'] / T, 'Failures are linked to open defects (see 03_Defects)'),
-            11: (k['notrun'], k['notrun'] / T, 'Katalon suites to be run in Katalon Studio'),
+            10: (k['failed'], k['failed'] / T, 'S3-SEL-09 = DEF-002 (deferred, known issue)'),
+            11: (k['notrun'], k['notrun'] / T, 'All planned cases executed'),
             12: (0, 0, 'No case held')}
     for r, (n, p, cm) in rows.items():
         ws[f'C{r}'] = n; ws[f'D{r}'] = round(p, 3); ws[f'D{r}'].number_format = '0.0%'; ws[f'E{r}'] = cm; ws[f'E{r}'].alignment = WRAP

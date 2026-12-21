@@ -28,8 +28,8 @@ setup             accounts.mjs - creates the QA accounts/data every suite needs 
 Results (final cycle, build 1.0.1)
 ----------------------------------
 Selenium 60 cases: 59 pass, 1 fail (DEF-002, deferred)        API 60 cases (Jest + Postman): 60 pass
-Katalon 60 cases: pre-validated on Chrome (60/60 pass, 04_Katalon/script-validation); run them in Katalon Studio
-                  (step 5) and export the reports to 04_Katalon/reports.
+Katalon 60 cases: executed in Katalon Studio 11.8 on Windows - 60/60 pass (reports in 04_Katalon/reports;
+                  one test-script issue in S3-KAT-01 was fixed and the Chat suite re-run).
 Defects: DEF-001 (Medium), DEF-003 (High) and DEF-006 (High) fixed in 1.0.1 and verified in cycle 2;
 DEF-002, DEF-004 deferred (Low); DEF-005 (Low, bonus security) open.
 
