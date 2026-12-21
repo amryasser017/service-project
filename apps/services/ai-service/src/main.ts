@@ -1,5 +1,4 @@
-import { SERVICES } from '@skillbridge/contracts';
 import { bootstrapService } from '@skillbridge/service-kit';
-import { AppModule } from './app.module.js';
+import { serviceOptions } from './service.js';
 
-await bootstrapService({ name: SERVICES.ai.name, module: AppModule, httpPort: SERVICES.ai.port });
+await bootstrapService(serviceOptions);

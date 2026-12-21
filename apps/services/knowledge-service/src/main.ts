@@ -1,6 +1,4 @@
-import { SERVICES } from '@skillbridge/contracts';
 import { bootstrapService } from '@skillbridge/service-kit';
-import { AppModule } from './app.module.js';
+import { serviceOptions } from './service.js';
 
-// knowledge-service is a REST (HTTP) service behind the API Gateway.
-await bootstrapService({ name: SERVICES.knowledge.name, module: AppModule, httpPort: SERVICES.knowledge.port });
+await bootstrapService(serviceOptions);

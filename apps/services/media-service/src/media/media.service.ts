@@ -1,10 +1,8 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { Actor } from '@skillbridge/contracts';
-import { badRequest, DatabaseService, env, forbidden, newId, notFound, nowIso, PUBLIC, ServiceError } from '@skillbridge/service-kit';
+import { badRequest, DatabaseService, forbidden, newId, notFound, nowIso, PUBLIC, ServiceError } from '@skillbridge/service-kit';
 import type { Response } from 'express';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, stat, unlink } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { GridFSBucket } from 'mongodb';
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
@@ -21,15 +19,25 @@ interface FileDoc { id: string; ownerId: string; name: string; type: string; kin
 /**
  * Stores files as they are: no transcoding, no transcription. Media is meant to be
  * watched or listened to directly (a deliberate cost decision from the product brief).
+ * The bytes live in media-service's own MongoDB database (GridFS bucket "uploads"), so the
+ * service is stateless and runs the same way locally and on serverless hosting (Vercel).
  */
 @Injectable()
 export class MediaService implements OnModuleInit {
   private readonly logger = new Logger('MediaService');
-  private readonly dir = resolve(env('UPLOAD_DIR', './uploads'));
+  private bucket!: GridFSBucket;
   constructor(private readonly db: DatabaseService) {}
   private get files() { return this.db.collection<FileDoc>('files'); }
 
-  async onModuleInit() { await mkdir(this.dir, { recursive: true }); this.logger.log(`Storing uploads in ${this.dir}`); }
+  onModuleInit() {
+    this.bucket = new GridFSBucket(this.db.database, { bucketName: 'uploads' });
+    this.logger.log('Storing uploads in GridFS (bucket "uploads")');
+  }
+
+  private async deleteBytes(id: string) {
+    const found = await this.bucket.find({ filename: id }).toArray();
+    await Promise.all(found.map(f => this.bucket.delete(f._id).catch(() => undefined)));
+  }
 
   async store(actor: Actor, body: Readable, rawType: string, rawName: string, length: number) {
     const type = (rawType || '').split(';')[0]!.trim().toLowerCase();
@@ -39,13 +47,12 @@ export class MediaService implements OnModuleInit {
     if (!length || length > max) throw new ServiceError(413, `This ${kind} is too large (max ${LIMITS[kind]} MB)`);
     const name = decodeURIComponent(rawName || 'attachment').replace(/[^\p{L}\p{N} ._()-]/gu, '').slice(0, 120) || 'attachment';
     const id = newId('med', 16);
-    const path = join(this.dir, id);
     let received = 0;
     body.on('data', (chunk: Buffer) => { received += chunk.length; if (received > max) body.destroy(new ServiceError(413, 'File too large')); });
     try {
-      await pipeline(body, createWriteStream(path));
+      await pipeline(body, this.bucket.openUploadStream(id, { metadata: { type } }));
     } catch (e) {
-      await unlink(path).catch(() => undefined);
+      await this.deleteBytes(id);
       throw e instanceof ServiceError ? e : badRequest('Upload was interrupted');
     }
     const doc: FileDoc = { id, ownerId: actor.id, name, type, kind, size: received, createdAt: nowIso() };
@@ -61,8 +68,9 @@ export class MediaService implements OnModuleInit {
 
   async stream(id: string, range: string | undefined, res: Response) {
     const f = await this.meta(id);
-    const path = join(this.dir, f.id);
-    const { size } = await stat(path).catch(() => { throw notFound('File not found'); });
+    const stored = (await this.bucket.find({ filename: f.id }).limit(1).toArray())[0];
+    if (!stored) throw notFound('File not found');
+    const size = stored.length;
     res.setHeader('Content-Type', f.type);
     res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
@@ -74,10 +82,10 @@ export class MediaService implements OnModuleInit {
       if (start >= size || start > end) { res.status(416).setHeader('Content-Range', `bytes */${size}`); return res.end(); }
       res.status(206).setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
       res.setHeader('Content-Length', end - start + 1);
-      return createReadStream(path, { start, end }).pipe(res);
+      return this.bucket.openDownloadStreamByName(f.id, { start, end: end + 1 }).pipe(res);
     }
     res.setHeader('Content-Length', size);
-    return createReadStream(path).pipe(res);
+    return this.bucket.openDownloadStreamByName(f.id).pipe(res);
   }
 
   async remove(actor: Actor, id: string) {
@@ -85,7 +93,7 @@ export class MediaService implements OnModuleInit {
     if (!f) throw notFound('File not found');
     if (f.ownerId !== actor.id && actor.role !== 'admin') throw forbidden('Only the owner can delete this file');
     await this.files.deleteOne({ id });
-    await unlink(join(this.dir, id)).catch(() => undefined);
+    await this.deleteBytes(id);
     return { deleted: true };
   }
 }

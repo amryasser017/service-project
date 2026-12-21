@@ -14,3 +14,4 @@ coverage/
 next-env.d.ts
 __pycache__/
 dump.rdb
+.vercel

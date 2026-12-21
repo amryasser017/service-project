@@ -35,6 +35,12 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     this.logger.log(`Connected to MongoDB database "${dbName}"`);
   }
 
+  /** The service's own database (e.g. for GridFS buckets). */
+  get database(): Db {
+    if (!this.db) throw new Error('MongoDB connection is not ready');
+    return this.db;
+  }
+
   collection<T extends Document = Document>(name: string): Collection<T> {
     if (!this.db) throw new Error('MongoDB connection is not ready');
     return this.db.collection<T>(name);
