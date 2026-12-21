@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/experiences', label: 'Experience Legacy' },
   { href: '/skills', label: 'Explore skills' },
   { href: '/mentors', label: 'Mentors' },
+  { href: '/explore', label: 'Explore' },
   { href: '/about', label: 'About' },
 ];
 
@@ -49,7 +50,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
 function Footer() {
   const cols = [
     { title: 'Platform', links: [['Explore skills', '/skills'], ['Experience Legacy', '/experiences'], ['Problems', '/problems'], ['Mentors', '/mentors'], ['Communities', '/communities']] },
-    { title: 'SkillBridge', links: [['About', '/about'], ['How it works', '/how-it-works'], ['Join', '/register'], ['Sign in', '/login']] },
+    { title: 'SkillBridge', links: [['About', '/about'], ['How it works', '/how-it-works'], ['Explore', '/explore'], ['Guides', '/guides/credits'], ['Join', '/register'], ['Sign in', '/login']] },
   ];
   return (
     <footer className="border-t border-line bg-brand-900 text-white/80">
