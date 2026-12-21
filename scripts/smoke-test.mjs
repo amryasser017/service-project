@@ -2,7 +2,6 @@
 // End-to-end smoke test. Runs complete user workflows THROUGH THE API GATEWAY only,
 // exactly like the browser does. Creates throw-away accounts (smoke-*@example.test).
 // Usage: npm run test:smoke   (gateway on API_URL, default http://localhost:4000)
-import { io } from 'socket.io-client';
 
 const API = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 const run = Date.now().toString(36);
@@ -147,22 +146,35 @@ await check('community answers; author accepts -> helper earns a contribution cr
   });
 });
 
-console.log('Messaging (messaging-service, TCP) + live delivery (Socket.IO)');
+console.log('Messaging (messaging-service) + live delivery (long polling)');
 await check('open conversation and deliver a message live to the other member', async () => {
   const o = await call('POST', '/conversations', { userId: sarahId }, A);
   expect(o.status === 201, JSON.stringify(o.data)); conversationId = o.data.conversation.id;
-  const sockA = io(API, { auth: { token: A }, transports: ['websocket'] });
-  const sockS = io(API, { auth: { token: S }, transports: ['websocket'] });
-  try {
-    await Promise.all([new Promise(r => sockA.on('connect', r)), new Promise(r => sockS.on('connect', r))]);
-    const received = new Promise((resolve, reject) => { sockS.on('message:new', e => resolve(e)); setTimeout(() => reject(new Error('no live message')), 4000); });
-    const ack = await sockA.emitWithAck('message:send', { conversationId, body: 'Hello Sarah! Ready for our session?', clientId: `c-${run}` });
-    expect(ack.ok, ack.error);
-    const e = await received;
-    expect(e.message.body.startsWith('Hello Sarah'), 'wrong body');
-  } finally { sockA.close(); sockS.close(); }
+  // Sarah's long poll is waiting on the server before Alex sends the message.
+  const after = new Date(Date.now() - 1000).toISOString();
+  const poll = call('GET', `/conversations/${conversationId}/poll?after=${encodeURIComponent(after)}`, null, S);
+  await new Promise(r => setTimeout(r, 1500));
+  const sent = await call('POST', `/conversations/${conversationId}/messages`, { body: 'Hello Sarah! Ready for our session?', clientId: `c-${run}` }, A);
+  expect(sent.status === 201, JSON.stringify(sent.data));
+  const p = await poll;
+  expect(p.status === 200 && p.data.items.some(m => m.body.startsWith('Hello Sarah')), `poll returned ${JSON.stringify(p.data)}`);
   const h = await call('GET', `/conversations/${conversationId}`, null, S);
   expect(h.data.messages.items.length === 1, 'message not persisted');
+});
+await check('the notification stream (SSE) sends the unread count', async () => {
+  const ctrl = new AbortController();
+  const res = await fetch(`${API}/notifications/stream?access_token=${encodeURIComponent(S)}`, { signal: ctrl.signal });
+  expect(res.ok && res.headers.get('content-type')?.startsWith('text/event-stream'), `status ${res.status}`);
+  const reader = res.body.getReader();
+  let text = '';
+  const until = Date.now() + 8000;
+  while (!/\n\n/.test(text) && Date.now() < until) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    text += new TextDecoder().decode(value);
+  }
+  ctrl.abort();
+  expect(/event: notifications/.test(text) && /"unread":\d+/.test(text), text);
 });
 await check('outsiders cannot read the conversation', async () => {
   const outsider = await call('POST', '/auth/register', { name: 'Outsider Smoke', email: `smoke-out-${run}@example.test`, password: 'Outside2026!' });

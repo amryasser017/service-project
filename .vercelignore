@@ -1,0 +1,17 @@
+# Files the Vercel CLI does not upload (it builds from source on Vercel).
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/.vercel
+qa
+docs
+Lab*
+uploads
+*.log
+dump.rdb
+.env
+.env.*
+!.env.example
+deploy/vercel/.state.json

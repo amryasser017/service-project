@@ -15,3 +15,4 @@ next-env.d.ts
 __pycache__/
 dump.rdb
 .vercel
+deploy/vercel/.state.json

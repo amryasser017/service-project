@@ -12,7 +12,6 @@
     "test:smoke": "node scripts/smoke-test.mjs"
   },
   "devDependencies": {
-    "socket.io-client": "^4.8.4",
     "turbo": "^2.11.14"
   },
   "packageManager": "npm@10.9.9",
