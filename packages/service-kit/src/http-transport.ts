@@ -144,9 +144,36 @@ export class HttpEventFanoutClient extends ClientProxy {
     callback({ err: { statusCode: 501, message: 'The event bus only supports emit()' }, isDisposed: true });
     return () => undefined;
   }
+  private readonly logger = new Logger('EventFanout');
+
   protected async dispatchEvent<T = unknown>(packet: ReadPacket): Promise<T> {
     const body = { pattern: this.normalizePattern(packet.pattern), data: packet.data };
-    const results = await Promise.allSettled(this.urls.map(u => post(`${u}${EVENTS_PATH}`, body, 10_000)));
+    const results = await Promise.allSettled(this.urls.map(u => this.deliver(`${u}${EVENTS_PATH}`, body)));
     return results as T;
+  }
+
+  /**
+   * At-least-once delivery: a subscriber that is cold-starting or briefly unavailable is retried
+   * (3 attempts, growing pauses). Handlers are idempotent (dedupe keys, idempotency keys), so a
+   * repeated delivery is harmless.
+   */
+  private async deliver(url: string, body: { pattern: string }): Promise<unknown> {
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-internal-token': internalToken() },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(15_000), // 3 attempts stay within the 60 s function limit
+        });
+        if (res.ok) return await res.json();
+        lastError = new Error(`HTTP ${res.status}`);
+        if (res.status === 401) break; // wrong internal token: retrying will not help
+      } catch (e) { lastError = e; }
+      if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 1000));
+    }
+    this.logger.warn(`event ${body.pattern} not delivered to ${url}: ${(lastError as Error)?.message ?? lastError}`);
+    throw lastError;
   }
 }

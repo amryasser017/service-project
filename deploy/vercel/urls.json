@@ -1,0 +1,67 @@
+{
+  "auth": {
+    "url": "https://skillbridge-1237-auth.vercel.app",
+    "owner": "Shared",
+    "status": "up"
+  },
+  "profile": {
+    "url": "https://skillbridge-1237-profile.vercel.app",
+    "owner": "Amr Yasser",
+    "status": "up"
+  },
+  "mentorship": {
+    "url": "https://skillbridge-1237-mentorship.vercel.app",
+    "owner": "Amr Yasser",
+    "status": "up"
+  },
+  "messaging": {
+    "url": "https://skillbridge-1237-messaging.vercel.app",
+    "owner": "Amr Yasser",
+    "status": "up"
+  },
+  "ai": {
+    "url": "https://skillbridge-1237-ai.vercel.app",
+    "owner": "Amr Yasser",
+    "status": "up"
+  },
+  "notification": {
+    "url": "https://skillbridge-1237-notification.vercel.app",
+    "owner": "Shady Hany",
+    "status": "up"
+  },
+  "knowledge": {
+    "url": "https://skillbridge-1237-knowledge.vercel.app",
+    "owner": "Shady Hany",
+    "status": "up"
+  },
+  "media": {
+    "url": "https://skillbridge-1237-media.vercel.app",
+    "owner": "Shady Hany",
+    "status": "up"
+  },
+  "exchange": {
+    "url": "https://skillbridge-1237-exchange.vercel.app",
+    "owner": "Ahmed Alaa",
+    "status": "up"
+  },
+  "wallet": {
+    "url": "https://skillbridge-1237-wallet.vercel.app",
+    "owner": "Ahmed Alaa",
+    "status": "up"
+  },
+  "community": {
+    "url": "https://skillbridge-1237-community.vercel.app",
+    "owner": "Ahmed Alaa",
+    "status": "up"
+  },
+  "gateway": {
+    "url": "https://skillbridge-1237-gateway.vercel.app",
+    "owner": "Shared",
+    "status": "up"
+  },
+  "web": {
+    "url": "https://skillbridge-1237-web.vercel.app",
+    "owner": "Shared",
+    "status": "up"
+  }
+}
