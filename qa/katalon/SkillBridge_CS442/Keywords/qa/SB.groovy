@@ -115,8 +115,10 @@ class SB {
 		c.setRequestProperty('Content-Type', 'application/json')
 		if (token) c.setRequestProperty('Authorization', 'Bearer ' + token)
 		if (body != null) { c.setDoOutput(true); c.getOutputStream().write(JsonOutput.toJson(body).getBytes('UTF-8')) }
-		def stream = c.getResponseCode() < 400 ? c.getInputStream() : c.getErrorStream()
-		return (Map) new JsonSlurper().parse(stream, 'UTF-8')
+		int code = c.getResponseCode()
+		Map data = (Map) new JsonSlurper().parse(code < 400 ? c.getInputStream() : c.getErrorStream(), 'UTF-8')
+		if (code >= 400) throw new IllegalStateException("API ${method} ${path} -> ${code}: ${data?.message}")
+		return data
 	}
 	static String token(String email) { http('POST', '/auth/login', [email: email, password: str(GlobalVariable.QA_PASSWORD)]).token as String }
 	@Keyword static int apiTotal(String path) { http('GET', path).total as int }
@@ -126,6 +128,7 @@ class SB {
 		if (n == 0) expectVisible(EMPTY)
 		else expectText('main', n + (n == 1 ? ' result' : ' results'))
 	}
+	/** Looks up runtime ids (Nour's user id) once per run. Call it before building a URL from GlobalVariable.S3B_ID. */
 	@Keyword static void init() {
 		if (!GlobalVariable.S3B_ID) GlobalVariable.S3B_ID = (http('POST', '/auth/login', [email: str(GlobalVariable.S3B_EMAIL), password: str(GlobalVariable.QA_PASSWORD)]).user as Map).id
 	}

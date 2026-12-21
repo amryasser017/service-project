@@ -221,7 +221,7 @@ C("S3-SEL-09", "Chat", "BVA max+1 (4001)", "Message of 4001 characters", CHAT, "
 C("S3-SEL-10", "Chat", "EP valid (real time)", "Receiver gets the message live (two browsers)", CHAT + "; second browser signed in as qa.s3b on the same thread", "'QA <timestamp> live'", "Message appears in receiver's thread without reload (Socket.IO via gateway)", "Message stored + delivered"),
 
 C("S3-KAT-01", "Chat", "EP valid", "Start a chat from a person's profile", S3_IN, "/people/<s3b id> -> 'Message'", "Opens /messages?c=<conversation id>", "Conversation exists",
-  "SB.loginAs(GlobalVariable.S3A_EMAIL, '/people/' + GlobalVariable.S3B_ID)\nSB.clickText('button', 'Message')\nSB.expectUrl('/messages?c=cnv_')"),
+  "SB.init()\nSB.loginAs(GlobalVariable.S3A_EMAIL, '/people/' + GlobalVariable.S3B_ID)\nSB.clickText('button', 'Message')\nSB.expectUrl('/messages?c=cnv_')"),
 C("S3-KAT-02", "Chat", "EP valid (Unicode)", "Arabic text and emoji", CHAT, "'مرحبا يا نور 👋'", "Delivered exactly as typed", "Message stored",
   "SB.openChat()\nSB.type(SB.COMPOSER, 'مرحبا يا نور 👋')\nSB.click(SB.SEND)\nSB.expectLastMine('مرحبا يا نور')"),
 C("S3-KAT-03", "Chat", "EP invalid (XSS)", "HTML in a message is shown as text", CHAT, "'<b>bold</b><img src=x onerror=alert(1)>'", "Bubble shows the literal text; no element rendered, no alert", "Message stored as text",
