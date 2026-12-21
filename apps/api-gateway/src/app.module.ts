@@ -5,8 +5,6 @@ import { JwtGuard } from './core/auth.js';
 import { ClientsCoreModule } from './core/clients.module.js';
 import { GatewayService } from './core/gateway.service.js';
 import { rateLimit, RequestLogger } from './core/middleware.js';
-import { EventsBridge } from './realtime/events.controller.js';
-import { RealtimeGateway } from './realtime/realtime.gateway.js';
 import { AdminRoutes } from './routes/admin.routes.js';
 import { AuthRoutes } from './routes/auth.routes.js';
 import { CommunityRoutes } from './routes/community.routes.js';
@@ -22,9 +20,9 @@ import { ProfileRoutes } from './routes/profile.routes.js';
   imports: [ClientsCoreModule],
   controllers: [
     HealthRoutes, AuthRoutes, ProfileRoutes, ExchangeRoutes, KnowledgeRoutes, MentorshipRoutes, CommunityRoutes,
-    MessagingRoutes, NotificationRoutes, AiRoutes, MediaRoutes, CompositionRoutes, AdminRoutes, EventsBridge,
+    MessagingRoutes, NotificationRoutes, AiRoutes, MediaRoutes, CompositionRoutes, AdminRoutes,
   ],
-  providers: [GatewayService, RealtimeGateway, { provide: APP_GUARD, useClass: JwtGuard }],
+  providers: [GatewayService, { provide: APP_GUARD, useClass: JwtGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

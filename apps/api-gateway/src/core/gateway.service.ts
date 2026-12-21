@@ -1,11 +1,11 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import type { ClientGrpc, ClientProxy } from '@nestjs/microservices';
-import { CLIENTS, PROFILE, SERVICES, type Actor } from '@skillbridge/contracts';
+import { CLIENTS, PROFILE, SERVICES, WALLET, type Actor } from '@skillbridge/contracts';
 import { env, rpc, ServiceError } from '@skillbridge/service-kit';
 import { firstValueFrom, timeout, type Observable } from 'rxjs';
 
 export type TcpService = 'profile' | 'exchange' | 'wallet' | 'mentorship' | 'community' | 'messaging' | 'notification';
-export type HttpService = 'auth' | 'knowledge' | 'ai' | 'media';
+export type HttpService = 'auth' | 'knowledge' | 'ai' | 'media' | 'notificationHttp';
 
 interface WalletGrpc { getBalance(data: { userId: string }): Observable<{ userId: string; balance: number; held: number; earned: number; spent: number }> }
 export interface PersonSummary { userId: string; name: string; headline: string; avatarHue: number; careerStage: string; location: string; yearsExperience: number; mentor: boolean; rating: number }
@@ -13,7 +13,7 @@ export interface PersonSummary { userId: string; name: string; headline: string;
 const LABEL: Record<TcpService | HttpService, string> = {
   profile: 'Profile service', exchange: 'Exchange service', wallet: 'Wallet service', mentorship: 'Mentorship service',
   community: 'Community service', messaging: 'Messaging service', notification: 'Notification service',
-  auth: 'Authentication service', knowledge: 'Knowledge service', ai: 'AI service', media: 'Media service',
+  auth: 'Authentication service', knowledge: 'Knowledge service', ai: 'AI service', media: 'Media service', notificationHttp: 'Notification service',
 };
 
 /**
@@ -30,6 +30,8 @@ export class GatewayService implements OnModuleInit {
     knowledge: env('KNOWLEDGE_SERVICE_URL', `http://127.0.0.1:${SERVICES.knowledge.port}`),
     ai: env('AI_SERVICE_URL', `http://127.0.0.1:${SERVICES.ai.port}`),
     media: env('MEDIA_SERVICE_URL', `http://127.0.0.1:${SERVICES.media.port}`),
+    // The notification-service is reached over TCP for queries and over HTTP for the SSE stream.
+    notificationHttp: env('NOTIFICATION_SERVICE_URL', `http://127.0.0.1:${SERVICES.notification.httpPort}`),
   };
 
   constructor(
@@ -37,16 +39,16 @@ export class GatewayService implements OnModuleInit {
     @Inject(CLIENTS.WALLET) wallet: ClientProxy, @Inject(CLIENTS.MENTORSHIP) mentorship: ClientProxy,
     @Inject(CLIENTS.COMMUNITY) community: ClientProxy, @Inject(CLIENTS.MESSAGING) messaging: ClientProxy,
     @Inject(CLIENTS.NOTIFICATION) notification: ClientProxy,
-    @Inject(CLIENTS.WALLET_GRPC) private readonly grpc: ClientGrpc,
+    @Optional() @Inject(CLIENTS.WALLET_GRPC) private readonly grpc: ClientGrpc | null,
   ) {
     this.tcpClients = { profile, exchange, wallet, mentorship, community, messaging, notification };
   }
 
-  onModuleInit() { this.walletGrpc = this.grpc.getService<WalletGrpc>('WalletService'); }
+  onModuleInit() { if (this.grpc) this.walletGrpc = this.grpc.getService<WalletGrpc>('WalletService'); }
 
   /** TCP: send a message pattern; the actor travels inside the payload. */
-  tcp<T = any>(service: TcpService, pattern: object, data: Record<string, unknown> = {}, actor?: Actor | null): Promise<T> {
-    return rpc<T>(this.tcpClients[service], pattern, { ...data, ...(actor ? { actor } : {}) }, LABEL[service]);
+  tcp<T = any>(service: TcpService, pattern: object, data: Record<string, unknown> = {}, actor?: Actor | null, timeoutMs?: number): Promise<T> {
+    return rpc<T>(this.tcpClients[service], pattern, { ...data, ...(actor ? { actor } : {}) }, LABEL[service], timeoutMs);
   }
 
   /** HTTP: forward to a REST service with the verified identity in internal headers. */
@@ -83,8 +85,12 @@ export class GatewayService implements OnModuleInit {
   }
   url(service: HttpService) { return this.urls[service]; }
 
-  /** gRPC: typed balance lookup against wallet.proto. */
+  /** gRPC: typed balance lookup against wallet.proto (HTTP mode: the wallet.get pattern). */
   async balance(userId: string) {
+    if (!this.walletGrpc) {
+      const a = await this.tcp<{ userId: string; balance: number; held: number; earned: number; spent: number }>('wallet', WALLET.get, {}, { id: userId, role: 'user' });
+      return { userId: a.userId, balance: a.balance, held: a.held, earned: a.earned, spent: a.spent };
+    }
     try {
       return await firstValueFrom(this.walletGrpc.getBalance({ userId }).pipe(timeout(4000)));
     } catch {

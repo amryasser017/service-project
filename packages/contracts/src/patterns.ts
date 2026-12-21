@@ -48,6 +48,8 @@ export const EXCHANGE = {
   resolve: { cmd: 'exchange.admin.resolve' },
   adminList: { cmd: 'exchange.admin.list' },
   stats: { cmd: 'exchange.stats' },
+  /** Short polling: a small status snapshot the exchange page asks for every few seconds. */
+  status: { cmd: 'exchange.status' },
 } as const;
 
 export const MENTORSHIP = {
@@ -91,6 +93,8 @@ export const MESSAGING = {
   send: { cmd: 'messaging.send' },
   read: { cmd: 'messaging.read' },
   unread: { cmd: 'messaging.unread' },
+  /** Long polling: waits until a newer message exists or the wait time ends. */
+  poll: { cmd: 'messaging.poll' },
 } as const;
 
 export const NOTIFICATION = {

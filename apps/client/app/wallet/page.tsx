@@ -5,7 +5,7 @@ import { ArrowDownLeft, ArrowUpRight, Coins, Gift, HandHeart, Lock, Scale, Shiel
 import { AppShell } from '@/components/shell';
 import { Card, PageHeader, Skeleton, Stat } from '@/components/ui';
 import { Pager } from '@/components/filters';
-import { useApi } from '@/lib/hooks';
+import { useApi, usePolling } from '@/lib/hooks';
 import { shortDate } from '@/lib/format';
 import type { Paged, Transaction, Wallet } from '@/lib/types';
 
@@ -16,7 +16,9 @@ const TX: Record<string, { icon: typeof Coins; label: string }> = {
 
 export default function WalletPage() {
   const [page, setPage] = useState(1);
-  const { data: w } = useApi<Wallet>('/wallet');
+  const { data: w, reload: reloadWallet } = useApi<Wallet>('/wallet');
+  // Short polling (Ahmed): the balance refreshes every 5 s, e.g. when credits arrive from a finished exchange.
+  usePolling(reloadWallet, 5000);
   const { data: tx, loading } = useApi<Paged<Transaction>>('/wallet/transactions', { page, pageSize: 15 });
   return (
     <AppShell requireAuth>

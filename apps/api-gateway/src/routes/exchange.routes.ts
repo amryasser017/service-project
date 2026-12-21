@@ -14,6 +14,9 @@ export class ExchangeRoutes {
     const r = await this.gw.tcp<{ items: Ex[] }>('exchange', EXCHANGE.list, q, me);
     return { ...r, people: await this.gw.people(r.items.flatMap(e => e.participants)) };
   }
+  /** Real-time exchange status (short polling, every ~4 s from the exchange page). */
+  @Get('exchanges/:id/status') status(@Me() me: Actor, @Param('id') id: string) { return this.gw.tcp('exchange', EXCHANGE.status, { id }, me); }
+
   @Get('exchanges/:id')
   async get(@Me() me: Actor, @Param('id') id: string) {
     const exchange = await this.gw.tcp<Ex>('exchange', EXCHANGE.get, { id }, me);

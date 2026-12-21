@@ -4,7 +4,7 @@ import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpenText, CheckCircle2, GraduationCap, Heart, MapPin, MessageSquare, Languages, Sparkles, Briefcase } from 'lucide-react';
 import { AppShell } from '@/components/shell';
-import { useAuth, useRealtime, useToast } from '@/components/providers';
+import { useAuth, useToast } from '@/components/providers';
 import { Avatar, Badge, Button, ButtonLink, Card, ErrorState, Skeleton, Stars } from '@/components/ui';
 import { ExperienceCard } from '@/components/cards';
 import { RequestExchangeModal } from '@/components/skill-forms';
@@ -23,7 +23,6 @@ interface Data {
 export default function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { session } = useAuth();
-  const { online } = useRealtime();
   const router = useRouter();
   const toast = useToast();
   const { data, loading, error, reload } = useApi<Data>(`/profiles/${id}`);
@@ -50,7 +49,7 @@ export default function PublicProfile({ params }: { params: Promise<{ id: string
         <div className="h-28 bg-brand-800" style={{ backgroundImage: 'radial-gradient(circle at 85% 120%, rgb(240 179 84 / 0.35), transparent 45%), linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px)', backgroundSize: 'auto, 32px 32px, 32px 32px' }} />
         <div className="px-6 pb-6 sm:px-8">
           <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="rounded-full bg-surface p-1.5 shadow-raised"><Avatar name={p.name} hue={p.avatarHue} size={96} online={online.has(id) || undefined} /></div>
+            <div className="rounded-full bg-surface p-1.5 shadow-raised"><Avatar name={p.name} hue={p.avatarHue} size={96} /></div>
             <div className="flex flex-wrap gap-2">
               {isMe ? <ButtonLink href="/profile" variant="secondary">Edit profile</ButtonLink> : <>
                 <Button variant="secondary" onClick={message} loading={opening} icon={<MessageSquare className="size-4" />}>Message</Button>

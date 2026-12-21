@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CLIENTS, SERVICES } from '@skillbridge/contracts';
-import { DatabaseModule, EventBusModule, tcpClient } from '@skillbridge/service-kit';
+import { DatabaseModule, EventBusModule, tcpClient, createHealthController } from '@skillbridge/service-kit';
 import { MentorshipController } from './mentorship/mentorship.controller.js';
 import { MentorshipService } from './mentorship/mentorship.service.js';
 
@@ -19,7 +19,7 @@ import { MentorshipService } from './mentorship/mentorship.service.js';
     EventBusModule.forRoot(),
     tcpClient(CLIENTS.PROFILE, 'PROFILE_SERVICE', SERVICES.profile.port),
   ],
-  controllers: [MentorshipController],
+  controllers: [createHealthController('mentorship-service', 'tcp'), MentorshipController],
   providers: [MentorshipService],
 })
 export class AppModule {}

@@ -7,6 +7,8 @@ import {
 
 type Status = 'pending' | 'accepted' | 'declined' | 'cancelled' | 'completed' | 'disputed' | 'resolved';
 interface SkillRef { id: string; name: string; category?: string }
+const POLL_INTERVAL_MS = 4000;
+
 interface Exchange {
   id: string; type: 'credit' | 'direct'; status: Status;
   requesterId: string; providerId: string; participants: string[];
@@ -57,6 +59,17 @@ export class ExchangeService {
     if (!ex.participants.includes(actor.id) && actor.role !== 'admin') throw forbidden('This exchange belongs to other members');
     return ex;
   }
+  /**
+   * Real-time feature (HTTP short polling). The exchange page calls this every few seconds; it
+   * returns only what changes (status, confirmations, reviews) plus a version string, so the page
+   * re-renders only when something actually changed, e.g. when the other member accepts.
+   */
+  async status(actor: Actor, id: string) {
+    const ex = await this.getVisible(actor, id);
+    const version = `${ex.status}|${ex.updatedAt}|${Object.keys(ex.confirmations ?? {}).length}|${ex.reviews?.length ?? 0}`;
+    return { id: ex.id, status: ex.status, updatedAt: ex.updatedAt, confirmations: ex.confirmations ?? {}, reviews: ex.reviews?.length ?? 0, version, pollAfterMs: POLL_INTERVAL_MS };
+  }
+
   private other(ex: Exchange, userId: string) { return ex.requesterId === userId ? ex.providerId : ex.requesterId; }
   private step(by: string, action: string, note?: string) { return { at: nowIso(), by, action, ...(note ? { note } : {}) }; }
 

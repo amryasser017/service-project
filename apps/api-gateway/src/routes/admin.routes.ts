@@ -2,13 +2,12 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } fr
 import { COMMUNITY, EXCHANGE, MENTORSHIP, PROFILE, WALLET, type Actor } from '@skillbridge/contracts';
 import { AdminOnly, Me } from '../core/auth.js';
 import { GatewayService } from '../core/gateway.service.js';
-import { RealtimeGateway } from '../realtime/realtime.gateway.js';
 
 /** Administration. AdminOnly is enforced at the gateway AND re-checked by each service (defence in depth). */
 @AdminOnly()
 @Controller('admin')
 export class AdminRoutes {
-  constructor(private readonly gw: GatewayService, private readonly realtime: RealtimeGateway) {}
+  constructor(private readonly gw: GatewayService) {}
 
   @Get('overview')
   async overview(@Me() me: Actor) {
@@ -23,7 +22,7 @@ export class AdminRoutes {
       s(this.gw.tcp('community', COMMUNITY.stats), null),
       s(this.gw.http('ai', 'GET', '/ai/status', { actor: me }), null),
     ]);
-    return { accounts, profiles, knowledge, exchanges, wallet, mentorship, community, ai, realtime: { onlineUsers: this.realtime.onlineCount() } };
+    return { accounts, profiles, knowledge, exchanges, wallet, mentorship, community, ai };
   }
 
   @Get('users') users(@Me() me: Actor, @Query() q: Record<string, string>) { return this.gw.http('auth', 'GET', '/auth/accounts', { actor: me, query: q }); }

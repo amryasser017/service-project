@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CLIENTS, SERVICES } from '@skillbridge/contracts';
-import { DatabaseModule, EventBusModule, tcpClient } from '@skillbridge/service-kit';
+import { DatabaseModule, EventBusModule, tcpClient, createHealthController } from '@skillbridge/service-kit';
 import { ExchangeController } from './exchange/exchange.controller.js';
 import { ExchangeService } from './exchange/exchange.service.js';
 
@@ -20,7 +20,7 @@ import { ExchangeService } from './exchange/exchange.service.js';
     tcpClient(CLIENTS.PROFILE, 'PROFILE_SERVICE', SERVICES.profile.port),
     tcpClient(CLIENTS.WALLET, 'WALLET_SERVICE', SERVICES.wallet.port),
   ],
-  controllers: [ExchangeController],
+  controllers: [createHealthController('exchange-service', 'tcp'), ExchangeController],
   providers: [ExchangeService],
 })
 export class AppModule {}

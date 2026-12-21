@@ -2,6 +2,7 @@ import { ClientProxy, ClientsModule, Transport } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ServiceError } from './errors.js';
 import { env, envInt } from './env.js';
+import { HttpRpcClient, isHttpTransport } from './http-transport.js';
 
 /**
  * Request-response call over TCP (ClientProxy.send). Errors that the remote service
@@ -20,11 +21,21 @@ export async function rpc<T = unknown>(client: ClientProxy, pattern: object, pay
   }
 }
 
-/** Register a TCP client whose host and port come from environment variables. */
+/**
+ * Register a client for another service. Locally it is a TCP client (host and port from the
+ * environment); in HTTP mode (Vercel) the same ClientProxy API is served by HttpRpcClient,
+ * which POSTs to {PREFIX}_URL/_rpc.
+ */
 export function tcpClient(token: string, prefix: string, defaultPort: number) {
+  if (isHttpTransport()) return ClientsModule.register([httpClientOptions(token, prefix)]);
   return ClientsModule.register([{
     name: token,
     transport: Transport.TCP,
     options: { host: env(`${prefix}_HOST`, '127.0.0.1'), port: envInt(`${prefix}_PORT`, defaultPort) },
   }]);
+}
+
+/** ClientsModule options for an HTTP-transport client to the service at {PREFIX}_URL. */
+export function httpClientOptions(token: string, prefix: string) {
+  return { name: token, customClass: HttpRpcClient, options: { url: env(`${prefix}_URL`, '').replace(/\/$/, ''), label: prefix.toLowerCase().replace(/_service$/, '-service') } };
 }

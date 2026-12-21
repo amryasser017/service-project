@@ -1,6 +1,5 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { io, type Socket } from 'socket.io-client';
 import { api, API_URL, tokenStore } from '@/lib/api';
 import type { Account, Notification, Profile } from '@/lib/types';
 import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
@@ -91,49 +90,53 @@ function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 
-// ---------------------------------------------------------------- Realtime (Socket.IO to the API Gateway)
+// ---------------------------------------------------------------- Realtime: notifications over SSE
+// Server-Sent Events (Shady's real-time feature): one EventSource to the API Gateway, which pipes
+// the stream from notification-service. The browser reconnects automatically when the stream ends
+// (serverless functions end it about every 50 s) and resumes from the last event id.
 interface RealtimeState {
-  socket: Socket | null; connected: boolean; unreadNotifications: number; unreadMessages: number;
-  online: Set<string>; setUnreadNotifications: (n: number) => void; refreshUnread: () => void;
+  connected: boolean; unreadNotifications: number; unreadMessages: number;
+  setUnreadNotifications: (n: number) => void; refreshUnread: () => void;
 }
-const RtCtx = createContext<RealtimeState>({ socket: null, connected: false, unreadNotifications: 0, unreadMessages: 0, online: new Set(), setUnreadNotifications: () => {}, refreshUnread: () => {} });
+const RtCtx = createContext<RealtimeState>({ connected: false, unreadNotifications: 0, unreadMessages: 0, setUnreadNotifications: () => {}, refreshUnread: () => {} });
 export const useRealtime = () => useContext(RtCtx);
+/** Fired on window whenever the SSE stream delivers new notifications (the notifications page listens). */
+export const NOTIFICATIONS_EVENT = 'skillbridge:notifications';
 
 function RealtimeProvider({ children }: { children: ReactNode }) {
-  const { token, setBalance } = useAuth();
+  const { token } = useAuth();
   const toast = useToast();
-  const [socket, setSocket] = useState<Socket | null>(null);
   const [connected, setConnected] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
-  const [online, setOnline] = useState<Set<string>>(new Set());
   const toastRef = useRef(toast); toastRef.current = toast;
 
   const refreshUnread = useCallback(() => {
     if (!tokenStore.get()) return;
-    api<{ unread: number }>('/notifications', { query: { limit: 1 } }).then(r => setUnreadNotifications(r.unread)).catch(() => {});
     api<{ total: number }>('/conversations/unread').then(r => setUnreadMessages(r.total)).catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (!token) { setSocket(null); setConnected(false); return; }
-    const s = io(API_URL, { auth: { token }, transports: ['websocket', 'polling'] });
-    s.on('connect', () => { setConnected(true); refreshUnread(); });
-    s.on('disconnect', () => setConnected(false));
-    s.on('notification', (n: Notification) => {
-      setUnreadNotifications(c => c + 1);
-      toastRef.current('info', n.title);
+    if (!token) { setConnected(false); setUnreadNotifications(0); return; }
+    refreshUnread();
+    const es = new EventSource(`${API_URL}/notifications/stream?access_token=${encodeURIComponent(token)}`);
+    let first = true;
+    es.onopen = () => setConnected(true);
+    es.onerror = () => setConnected(false); // EventSource retries by itself
+    es.addEventListener('notifications', ev => {
+      const data = JSON.parse((ev as MessageEvent<string>).data) as { items: Notification[]; unread: number };
+      setUnreadNotifications(data.unread);
+      if (data.items.length) {
+        if (!first) for (const n of data.items) toastRef.current('info', n.title);
+        window.dispatchEvent(new CustomEvent(NOTIFICATIONS_EVENT, { detail: data.items }));
+      }
+      first = false;
     });
-    s.on('message:new', (e: { message: { senderId: string } }) => {
-      if (!window.location.pathname.startsWith('/messages')) setUnreadMessages(c => c + 1);
-    });
-    s.on('wallet:update', (w: { balance: number }) => setBalance(w.balance));
-    s.on('presence', (p: { userId: string; online: boolean }) => setOnline(prev => { const n = new Set(prev); if (p.online) n.add(p.userId); else n.delete(p.userId); return n; }));
-    setSocket(s);
-    return () => { s.disconnect(); };
-  }, [token, refreshUnread, setBalance]);
+    window.addEventListener('focus', refreshUnread);
+    return () => { es.close(); window.removeEventListener('focus', refreshUnread); };
+  }, [token, refreshUnread]);
 
-  return <RtCtx.Provider value={{ socket, connected, unreadNotifications, unreadMessages, online, setUnreadNotifications, refreshUnread }}>{children}</RtCtx.Provider>;
+  return <RtCtx.Provider value={{ connected, unreadNotifications, unreadMessages, setUnreadNotifications, refreshUnread }}>{children}</RtCtx.Provider>;
 }
 
 export function Providers({ children }: { children: ReactNode }) {

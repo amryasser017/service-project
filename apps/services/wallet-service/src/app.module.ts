@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule, EventBusModule } from '@skillbridge/service-kit';
+import { DatabaseModule, EventBusModule, createHealthController } from '@skillbridge/service-kit';
 import { WalletController } from './wallet/wallet.controller.js';
 import { WalletService } from './wallet/wallet.service.js';
 
@@ -18,7 +18,7 @@ import { WalletService } from './wallet/wallet.service.js';
     }),
     EventBusModule.forRoot(),
   ],
-  controllers: [WalletController],
+  controllers: [createHealthController('wallet-service', 'tcp'), WalletController],
   providers: [WalletService],
 })
 export class AppModule {}

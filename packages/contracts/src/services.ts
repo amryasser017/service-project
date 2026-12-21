@@ -12,7 +12,7 @@ export const SERVICES = {
   mentorship: { name: 'mentorship-service', transport: 'tcp', port: 4106 },
   community: { name: 'community-service', transport: 'tcp', port: 4107 },
   messaging: { name: 'messaging-service', transport: 'tcp', port: 4108 },
-  notification: { name: 'notification-service', transport: 'tcp', port: 4109 },
+  notification: { name: 'notification-service', transport: 'tcp', port: 4109, httpPort: 4119 },
   ai: { name: 'ai-service', transport: 'http', port: 4110 },
   media: { name: 'media-service', transport: 'http', port: 4111 },
 } as const;

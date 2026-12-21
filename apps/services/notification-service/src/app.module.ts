@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule, EventBusModule } from '@skillbridge/service-kit';
+import { createHealthController, DatabaseModule, EventBusModule } from '@skillbridge/service-kit';
 import { NotificationsController } from './notifications/notifications.controller.js';
 import { NotificationsService } from './notifications/notifications.service.js';
+import { NotificationStreamController } from './notifications/notifications.stream.controller.js';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { NotificationsService } from './notifications/notifications.service.js';
     }),
     EventBusModule.forRoot(),
   ],
-  controllers: [NotificationsController],
+  controllers: [NotificationsController, NotificationStreamController, createHealthController('notification-service', 'tcp + sse')],
   providers: [NotificationsService],
 })
 export class AppModule {}

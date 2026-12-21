@@ -1,5 +1,5 @@
 'use client';
-import { use, useState } from 'react';
+import { use, useRef, useState } from 'react';
 import { AlertTriangle, CalendarClock, CheckCircle2, Coins, Repeat2, XCircle, Star, Circle } from 'lucide-react';
 import { AppShell } from '@/components/shell';
 import { useAuth, useToast } from '@/components/providers';
@@ -7,7 +7,7 @@ import { Avatar, Badge, Button, Card, ErrorState, Field, Input, Modal, Skeleton,
 import { ExchangeStatus, PersonLink } from '@/components/cards';
 import { ChatButton } from '@/components/chat-link';
 import { api } from '@/lib/api';
-import { useApi } from '@/lib/hooks';
+import { useApi, usePolling } from '@/lib/hooks';
 import { FORMAT_LABEL, dateTime, timeAgo } from '@/lib/format';
 import type { Exchange, People } from '@/lib/types';
 
@@ -18,6 +18,17 @@ export default function ExchangeDetail({ params }: { params: Promise<{ id: strin
   const { session, refresh } = useAuth();
   const toast = useToast();
   const { data, loading, error, reload } = useApi<{ exchange: Exchange; people: People }>(`/exchanges/${id}`);
+  // Real-time status by SHORT POLLING: every 4 s ask exchange-service for a small status snapshot;
+  // reload the page data only when its version changes (e.g. the other member accepted).
+  const version = useRef<string | null>(null);
+  const [lastChecked, setLastChecked] = useState<Date | null>(null);
+  usePolling(async () => {
+    const s = await api<{ version: string; status: string }>(`/exchanges/${id}/status`).catch(() => null);
+    if (!s) return;
+    setLastChecked(new Date());
+    if (version.current && version.current !== s.version) { toast('info', `This exchange was updated: ${s.status}`); await reload(); void refresh(); }
+    version.current = s.version;
+  }, 4000, !!data);
   const [modal, setModal] = useState<'accept' | 'decline' | 'cancel' | 'dispute' | 'review' | null>(null);
   const [text, setText] = useState('');
   const [when, setWhen] = useState('');
@@ -38,7 +49,7 @@ export default function ExchangeDetail({ params }: { params: Promise<{ id: strin
 
   async function run(path: string, body: object = {}, ok?: string) {
     setBusy(true);
-    try { await api(`/exchanges/${id}/${path}`, { body }); if (ok) toast('success', ok); setModal(null); setText(''); await reload(); void refresh(); }
+    try { await api(`/exchanges/${id}/${path}`, { body }); if (ok) toast('success', ok); setModal(null); setText(''); version.current = null; await reload(); void refresh(); }
     catch (err) { toast('error', (err as Error).message); } finally { setBusy(false); }
   }
 
@@ -54,7 +65,7 @@ export default function ExchangeDetail({ params }: { params: Promise<{ id: strin
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card className="p-6 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2"><ExchangeStatus status={e.status} /><Badge tone={e.type === 'credit' ? 'legacy' : 'brand'} icon={e.type === 'credit' ? <Coins className="size-3" /> : <Repeat2 className="size-3" />}>{e.type === 'credit' ? `${e.credits} credit${e.credits > 1 ? 's' : ''}` : 'Direct swap'}</Badge></div>
+            <div className="flex flex-wrap items-center gap-2"><ExchangeStatus status={e.status} /><span data-testid="status-polling" className="inline-flex items-center gap-1.5 text-xs text-faint" title="Short polling every 4 seconds"><span className="size-1.5 rounded-full bg-brand-400" />{lastChecked ? `Live status · checked ${lastChecked.toLocaleTimeString()}` : 'Live status'}</span><Badge tone={e.type === 'credit' ? 'legacy' : 'brand'} icon={e.type === 'credit' ? <Coins className="size-3" /> : <Repeat2 className="size-3" />}>{e.type === 'credit' ? `${e.credits} credit${e.credits > 1 ? 's' : ''}` : 'Direct swap'}</Badge></div>
             <h1 className="mt-4 font-display text-3xl font-medium">{e.type === 'direct' ? `${e.skill.name} ⇄ ${e.returnSkill?.name}` : `${isTeacher ? 'Teaching' : 'Learning'} ${e.skill.name}`}</h1>
             <p className="mt-2 text-muted">{e.durationMinutes} minutes · {FORMAT_LABEL[e.format]}{e.scheduledAt ? ` · ${dateTime(e.scheduledAt)}` : ' · time to be agreed'}</p>
 

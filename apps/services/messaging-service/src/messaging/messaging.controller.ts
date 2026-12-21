@@ -17,5 +17,6 @@ export class MessagingController {
   @MessagePattern(MESSAGING.messages) messages(@Payload() p: P) { return this.m.messages(requireActor(p.actor), p); }
   @MessagePattern(MESSAGING.send) send(@Payload() p: P) { return this.m.send(requireActor(p.actor), p); }
   @MessagePattern(MESSAGING.read) read(@Payload() p: P) { return this.m.markRead(requireActor(p.actor), String(p.id)); }
+  @MessagePattern(MESSAGING.poll) poll(@Payload() p: P) { return this.m.poll(requireActor(p.actor), p); }
   @MessagePattern(MESSAGING.unread) unread(@Payload() p: P) { return this.m.unread(requireActor(p.actor)); }
 }

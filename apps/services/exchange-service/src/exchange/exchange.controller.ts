@@ -13,6 +13,7 @@ export class ExchangeController {
   @MessagePattern(EXCHANGE.health) health() { return { service: 'exchange-service', transport: 'tcp', status: 'ok' }; }
   @MessagePattern(EXCHANGE.create) create(@Payload() p: P) { return this.exchanges.create(requireActor(p.actor), p); }
   @MessagePattern(EXCHANGE.list) list(@Payload() p: P) { return this.exchanges.list(requireActor(p.actor), p); }
+  @MessagePattern(EXCHANGE.status) status(@Payload() p: P) { return this.exchanges.status(requireActor(p.actor), String(p.id)); }
   @MessagePattern(EXCHANGE.get) get(@Payload() p: P) { return this.exchanges.getVisible(requireActor(p.actor), String(p.id)); }
   @MessagePattern(EXCHANGE.respond) respond(@Payload() p: P) { return this.exchanges.respond(requireActor(p.actor), p); }
   @MessagePattern(EXCHANGE.cancel) cancel(@Payload() p: P) { return this.exchanges.cancel(requireActor(p.actor), p); }

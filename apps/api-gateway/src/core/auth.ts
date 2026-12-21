@@ -10,7 +10,7 @@ export const Public = () => SetMetadata(PUBLIC_KEY, true);
 /** Route requires the admin role. */
 export const AdminOnly = () => SetMetadata(ADMIN_KEY, true);
 
-export type AuthedRequest = { headers: Record<string, string | string[] | undefined>; actor?: Actor };
+export type AuthedRequest = { headers: Record<string, string | string[] | undefined>; actor?: Actor; path?: string; query?: Record<string, unknown> };
 
 export function actorFromToken(token: string | undefined): Actor | null {
   if (!token) return null;
@@ -29,7 +29,9 @@ export class JwtGuard implements CanActivate {
     if (ctx.getType() !== 'http') return true;
     const req = ctx.switchToHttp().getRequest<AuthedRequest>();
     const header = req.headers.authorization;
-    const token = typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : undefined;
+    let token = typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : undefined;
+    // EventSource (SSE) cannot send headers: stream endpoints accept ?access_token= instead.
+    if (!token && req.path?.endsWith('/stream') && typeof req.query?.access_token === 'string') token = req.query.access_token;
     const actor = actorFromToken(token);
     if (actor) req.actor = actor;
     const targets = [ctx.getHandler(), ctx.getClass()];

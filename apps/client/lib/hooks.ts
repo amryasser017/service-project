@@ -36,3 +36,19 @@ export function useDebounced<T>(value: T, ms = 300) {
   useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
   return v;
 }
+
+/**
+ * HTTP short polling (Ahmed's real-time feature): call `fn` every `intervalMs` while the tab is
+ * visible. Each call is an ordinary request; the server keeps no connection open.
+ */
+export function usePolling(fn: () => void | Promise<void>, intervalMs: number, enabled = true) {
+  const saved = useRef(fn);
+  saved.current = fn;
+  useEffect(() => {
+    if (!enabled) return;
+    const tick = () => { if (document.visibilityState === 'visible') void saved.current(); };
+    const timer = setInterval(tick, intervalMs);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, [intervalMs, enabled]);
+}

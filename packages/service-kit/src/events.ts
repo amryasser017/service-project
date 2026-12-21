@@ -1,8 +1,14 @@
 import { DynamicModule, Global, Inject, Injectable, Logger, Module, OnModuleInit } from '@nestjs/common';
 import { ClientProxy, ClientsModule, Transport } from '@nestjs/microservices';
 import { CLIENTS, type EventName } from '@skillbridge/contracts';
-import { timeout } from 'rxjs';
+import { lastValueFrom, timeout } from 'rxjs';
 import { env, envInt } from './env.js';
+import { HttpEventFanoutClient, isHttpTransport } from './http-transport.js';
+
+// On serverless platforms a function may be frozen as soon as the response is sent.
+// waitUntil (Vercel) keeps it alive until the event deliveries (webhooks) have finished.
+let waitUntil: ((p: Promise<unknown>) => void) | undefined;
+import('@vercel/functions').then(m => { waitUntil = m.waitUntil; }).catch(() => undefined);
 
 /**
  * Publishes domain events on the Redis broker with emit() (fire and forget).
@@ -19,7 +25,15 @@ export class EventBus implements OnModuleInit {
   }
 
   publish<T extends object>(event: EventName, payload: T): void {
-    this.broker.emit(event, { ...payload, occurredAt: new Date().toISOString() }).pipe(timeout(3000)).subscribe({
+    const message = { ...payload, occurredAt: new Date().toISOString() };
+    if (isHttpTransport()) {
+      // HTTP mode: the event is delivered as a webhook to every subscriber service.
+      const delivery = lastValueFrom(this.broker.emit(event, message), { defaultValue: undefined })
+        .catch(() => this.logger.warn(`Event "${event}" could not be delivered`));
+      waitUntil?.(delivery);
+      return;
+    }
+    this.broker.emit(event, message).pipe(timeout(3000)).subscribe({
       error: () => this.logger.warn(`Broker unavailable: "${event}" was not published`),
     });
   }
@@ -41,7 +55,9 @@ export class EventBusModule {
   static forRoot(): DynamicModule {
     return {
       module: EventBusModule,
-      imports: [ClientsModule.register([{ name: CLIENTS.EVENT_BUS, transport: Transport.REDIS, options: redisTransportOptions() }])],
+      imports: [ClientsModule.register([isHttpTransport()
+        ? { name: CLIENTS.EVENT_BUS, customClass: HttpEventFanoutClient }
+        : { name: CLIENTS.EVENT_BUS, transport: Transport.REDIS, options: redisTransportOptions() }])],
       providers: [EventBus],
       exports: [EventBus],
     };

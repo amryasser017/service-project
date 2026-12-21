@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule, newId, nowIso, slugify } from '@skillbridge/service-kit';
+import { DatabaseModule, newId, nowIso, slugify, createHealthController } from '@skillbridge/service-kit';
 import { ProfileController } from './profile/profile.controller.js';
 import { ProfileService } from './profile/profile.service.js';
 import { DEFAULT_CATEGORIES } from './profile/categories.js';
@@ -22,7 +22,7 @@ import { DEFAULT_CATEGORIES } from './profile/categories.js';
       },
     }),
   ],
-  controllers: [ProfileController],
+  controllers: [createHealthController('profile-service', 'tcp'), ProfileController],
   providers: [ProfileService],
 })
 export class AppModule {}

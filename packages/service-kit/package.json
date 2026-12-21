@@ -6,7 +6,12 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
@@ -17,11 +22,16 @@
     "@nestjs/core": "^12.6.3",
     "@nestjs/microservices": "^12.6.3",
     "@skillbridge/contracts": "1.0.0",
+    "@vercel/functions": "^4.0.6",
     "ioredis": "^5.4.0",
     "mongodb": "^7.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.0.0"
   },
-  "devDependencies": { "@types/node": "^24.0.0", "@types/express": "^5.0.0", "typescript": "~6.0.2" }
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.2"
+  }
 }

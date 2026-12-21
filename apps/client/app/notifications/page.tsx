@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { Bell, CheckCheck, Coins, GraduationCap, LifeBuoy, Repeat2, Sparkles, UsersRound, BookOpenText } from 'lucide-react';
 import { AppShell } from '@/components/shell';
-import { useRealtime } from '@/components/providers';
+import { NOTIFICATIONS_EVENT, useRealtime } from '@/components/providers';
 import { Button, EmptyState, PageHeader, Skeleton } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
@@ -13,9 +13,14 @@ import type { Notification } from '@/lib/types';
 const ICON: Record<string, typeof Bell> = { welcome: Sparkles, credits: Coins, exchange: Repeat2, mentorship: GraduationCap, problem: LifeBuoy, experience: BookOpenText, community: UsersRound };
 
 export default function Notifications() {
-  const { socket, setUnreadNotifications } = useRealtime();
+  const { setUnreadNotifications } = useRealtime();
   const { data, loading, reload, setData } = useApi<{ items: Notification[]; unread: number }>('/notifications', { limit: 60 });
-  useEffect(() => { if (!socket) return; const h = () => reload(); socket.on('notification', h); return () => { socket.off('notification', h); }; }, [socket, reload]);
+  // CSR page that updates live: the SSE stream (see RealtimeProvider) announces new notifications.
+  useEffect(() => {
+    const h = () => reload();
+    window.addEventListener(NOTIFICATIONS_EVENT, h);
+    return () => window.removeEventListener(NOTIFICATIONS_EVENT, h);
+  }, [reload]);
   useEffect(() => { if (data) setUnreadNotifications(data.unread); }, [data, setUnreadNotifications]);
 
   return (

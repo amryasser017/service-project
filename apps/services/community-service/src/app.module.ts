@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule, EventBusModule } from '@skillbridge/service-kit';
+import { DatabaseModule, EventBusModule, createHealthController } from '@skillbridge/service-kit';
 import { CommunityController } from './community/community.controller.js';
 import { CommunityService } from './community/community.service.js';
 
@@ -17,7 +17,7 @@ import { CommunityService } from './community/community.service.js';
     }),
     EventBusModule.forRoot(),
   ],
-  controllers: [CommunityController],
+  controllers: [createHealthController('community-service', 'tcp'), CommunityController],
   providers: [CommunityService],
 })
 export class AppModule {}

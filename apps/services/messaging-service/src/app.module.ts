@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '@skillbridge/service-kit';
+import { DatabaseModule, createHealthController } from '@skillbridge/service-kit';
 import { MessagingController } from './messaging/messaging.controller.js';
 import { MessagingService } from './messaging/messaging.service.js';
 
@@ -17,7 +17,7 @@ import { MessagingService } from './messaging/messaging.service.js';
       },
     }),
   ],
-  controllers: [MessagingController],
+  controllers: [createHealthController('messaging-service', 'tcp'), MessagingController],
   providers: [MessagingService],
 })
 export class AppModule {}

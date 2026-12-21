@@ -2,18 +2,16 @@ import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, Query 
 import { MESSAGING, PROFILE, type Actor } from '@skillbridge/contracts';
 import { Me } from '../core/auth.js';
 import { GatewayService } from '../core/gateway.service.js';
-import { RealtimeGateway } from '../realtime/realtime.gateway.js';
 
 @Controller('conversations')
 export class MessagingRoutes {
-  constructor(private readonly gw: GatewayService, private readonly realtime: RealtimeGateway) {}
+  constructor(private readonly gw: GatewayService) {}
 
   @Get()
   async list(@Me() me: Actor) {
     const r = await this.gw.tcp<{ items: { participantIds: string[] }[] }>('messaging', MESSAGING.conversations, {}, me);
     const people = await this.gw.people(r.items.flatMap(c => c.participantIds));
-    const online = Object.keys(people).filter(id => this.realtime.isOnline(id));
-    return { ...r, people, online };
+    return { ...r, people };
   }
 
   /** Open (find or create) a conversation with another member. */
@@ -37,14 +35,22 @@ export class MessagingRoutes {
       this.gw.tcp('messaging', MESSAGING.messages, { id, before }, me),
     ]);
     const people = await this.gw.people(conversation.participantIds);
-    return { conversation, messages, people, online: conversation.participantIds.filter(p => this.realtime.isOnline(p)) };
+    return { conversation, messages, people };
   }
 
-  /** REST fallback for sending (the web app normally uses the socket). Delivery is still live. */
+  /**
+   * Real-time chat (long polling): held open by messaging-service until a newer message exists
+   * (max 25 s). The client re-polls immediately with the returned cursor.
+   */
+  @Get(':id/poll')
+  poll(@Me() me: Actor, @Param('id') id: string, @Query('after') after?: string) {
+    return this.gw.tcp('messaging', MESSAGING.poll, { id, after }, me, 30_000);
+  }
+
+  /** Send a message; the other participant's open long poll returns it within about a second. */
   @Post(':id/messages')
   async send(@Me() me: Actor, @Param('id') id: string, @Body() b: { body?: string; clientId?: string }) {
-    const result = await this.gw.tcp('messaging', MESSAGING.send, { conversationId: id, body: b?.body, clientId: b?.clientId }, me);
-    if (!result.duplicate) this.realtime.deliver(result);
+    const result = await this.gw.tcp<{ message: unknown }>('messaging', MESSAGING.send, { conversationId: id, body: b?.body, clientId: b?.clientId }, me);
     return result.message;
   }
 

@@ -10,6 +10,35 @@ import { GatewayService } from '../core/gateway.service.js';
 export class NotificationRoutes {
   constructor(private readonly gw: GatewayService) {}
   @Get() list(@Me() me: Actor, @Query() q: Record<string, string>) { return this.gw.tcp('notification', NOTIFICATION.list, q, me); }
+
+  /**
+   * Real-time notifications (Server-Sent Events). The gateway authenticates the user (token in
+   * ?access_token= because EventSource cannot send headers) and pipes the event stream produced
+   * by notification-service straight to the browser.
+   */
+  @Get('stream')
+  async stream(@Me() me: Actor, @Query('since') since: string | undefined, @Req() req: Request, @Res() res: Response) {
+    const abort = new AbortController();
+    req.on('close', () => abort.abort());
+    const url = `${this.gw.url('notificationHttp')}/notifications/stream${since ? `?since=${encodeURIComponent(since)}` : ''}`;
+    const lastEventId = req.headers['last-event-id'];
+    let upstream: globalThis.Response;
+    try {
+      upstream = await fetch(url, { headers: { ...this.gw.identityHeaders(me), accept: 'text/event-stream', ...(typeof lastEventId === 'string' ? { 'last-event-id': lastEventId } : {}) }, signal: abort.signal });
+    } catch {
+      throw new ServiceError(503, 'Notification service is unavailable');
+    }
+    if (!upstream.ok || !upstream.body) throw new ServiceError(502, 'Notification stream is unavailable');
+    res.status(200);
+    res.setHeader('content-type', 'text/event-stream; charset=utf-8');
+    res.setHeader('cache-control', 'no-cache, no-transform');
+    res.setHeader('x-accel-buffering', 'no');
+    res.flushHeaders();
+    try {
+      for await (const chunk of upstream.body as unknown as AsyncIterable<Uint8Array>) res.write(chunk);
+    } catch { /* client went away or upstream ended */ }
+    res.end();
+  }
   @Post('read-all') @HttpCode(200) readAll(@Me() me: Actor) { return this.gw.tcp('notification', NOTIFICATION.readAll, {}, me); }
   @Post(':id/read') @HttpCode(200) read(@Me() me: Actor, @Param('id') id: string) { return this.gw.tcp('notification', NOTIFICATION.read, { id }, me); }
 }
