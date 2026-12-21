@@ -1,7 +1,7 @@
 // S3 - Amr Yasser (242537) - Module 6: Content management (publish an experience + media attachments)
 // EP: valid/invalid field classes, allowed/blocked file types.  BVA: title 7/8, summary 19, lessons 9, tags max 10.
 const path = require('path');
-const { assert, BASE_URL, By, Select, css, find, fill, click, waitText, waitToast, waitUrl, loginAs, qaData, runTest } = require('../../helpers');
+const { TIMEOUT, assert, BASE_URL, By, Select, css, find, fill, click, waitText, waitToast, waitUrl, loginAs, qaData, runTest } = require('../../helpers');
 
 const QA = qaData();
 const A = QA.users.s3a.email, PW = QA.password;
@@ -20,7 +20,7 @@ const VALID = {
 async function openForm(driver) {
   await loginAs(driver, A, PW, '/experiences/new');
   const cat = await find(driver, css('#c'));
-  await driver.wait(async () => (await cat.findElements(css('option'))).length > 1, 10000, 'Categories did not load');
+  await driver.wait(async () => (await cat.findElements(css('option'))).length > 1, TIMEOUT, 'Categories did not load');
   return cat;
 }
 async function fillForm(driver, overrides = {}) {
@@ -37,7 +37,7 @@ async function fillForm(driver, overrides = {}) {
     await fillForm(driver);
     await click(driver, PUBLISH);
     await waitToast(driver, 'success', 'Your experience is published');
-    await driver.wait(async () => /\/experiences\/exp_/.test(await driver.getCurrentUrl()), 10000);
+    await driver.wait(async () => /\/experiences\/exp_/.test(await driver.getCurrentUrl()), TIMEOUT);
     await waitText(driver, 'h1', 'Reducing scrap on line 3');
   });
 
@@ -90,7 +90,7 @@ async function fillForm(driver, overrides = {}) {
     const input = await find(driver, css('#tags'));
     for (let i = 1; i <= 11; i++) await input.sendKeys(`tag${i}`, '\n');
     const chips = By.xpath("//input[@id='tags']/parent::div/span");
-    await driver.wait(async () => (await driver.findElements(chips)).length === 10, 10000);
+    await driver.wait(async () => (await driver.findElements(chips)).length === 10, TIMEOUT);
     assert.equal((await driver.findElements(chips)).length, 10);
   });
 

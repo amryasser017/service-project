@@ -9,7 +9,7 @@ import qa.SB as SB
 try {
 	SB.open('/skills')
 	SB.type(SB.SEARCH, '  python  ')
-	SB.expectText('main', SB.apiTotal('/skills?q=python') + ' results')
+	SB.expectResultCount('/skills?q=python')
 } finally {
 	SB.close()
 }

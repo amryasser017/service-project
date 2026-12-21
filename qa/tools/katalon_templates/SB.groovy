@@ -1,6 +1,7 @@
 package qa
 
 import java.time.Duration
+import java.util.function.Function
 import java.util.regex.Pattern
 import org.openqa.selenium.By
 import org.openqa.selenium.JavascriptExecutor
@@ -22,7 +23,7 @@ import internal.GlobalVariable
  * Every wait is explicit (WebUI.waitFor... / WebDriverWait) - no fixed delays.
  */
 class SB {
-	static final int T = 10
+	static final int T = 20
 	static final String ERROR = '[data-testid="form-error"]'
 	static final String SEARCH = 'input[type="search"]'
 	static final String SKILL_CARD = '[data-testid="skill-card"]'
@@ -47,11 +48,11 @@ class SB {
 	@Keyword static void open(String path) {
 		WebUI.openBrowser('')
 		WebUI.setViewPortSize(1366, 900)
-		WebUI.navigateToUrl(GlobalVariable.BASE_URL + path)
+		WebUI.navigateToUrl(base() + path)
 	}
-	@Keyword static void go(String path) { WebUI.navigateToUrl(GlobalVariable.BASE_URL + path) }
+	@Keyword static void go(String path) { WebUI.navigateToUrl(base() + path) }
 	@Keyword static void expectUrl(String part) { waiter().until(ExpectedConditions.urlContains(part)) }
-	@Keyword static void expectUrlEndsWith(String end) { waiter().until({ d -> d.getCurrentUrl().endsWith(end) } as com.google.common.base.Function) }
+	@Keyword static void expectUrlEndsWith(String end) { waiter().until({ WebDriver d -> d.getCurrentUrl().endsWith(end) } as Function<WebDriver, Boolean>) }
 
 	// ---------------- elements ----------------
 	@Keyword static void type(String sel, String text) {
@@ -87,7 +88,7 @@ class SB {
 	@Keyword static void expectGone(String sel) { assert WebUI.waitForElementNotPresent(css(sel), T) : "Still present: ${sel}" }
 	@Keyword static void expectText(String sel, String text) {
 		WebUI.waitForElementVisible(css(sel), T)
-		waiter().until({ d -> d.findElements(By.cssSelector(sel)).any { it.getText().contains(text) } } as com.google.common.base.Function)
+		waiter().until({ WebDriver d -> d.findElements(By.cssSelector(sel)).any { it.getText().contains(text) } } as Function<WebDriver, Boolean>)
 	}
 	@Keyword static void expectValue(String sel, String value) {
 		WebUI.waitForElementVisible(css(sel), T)
@@ -95,26 +96,34 @@ class SB {
 	}
 	@Keyword static void expectToast(String kind, String text) { expectText("[data-testid=\"toast-${kind}\"]", text) }
 	@Keyword static void expectLastMine(String text) {
-		waiter().until({ d ->
+		waiter().until({ WebDriver d ->
 			def mine = d.findElements(By.cssSelector('[data-testid="message"][data-mine="true"]'))
-			mine && mine.last().getText().contains(text) && mine.last().getAttribute('data-pending') == 'false'
-		} as com.google.common.base.Function)
+			(mine && mine.last().getText().contains(text) && mine.last().getAttribute('data-pending') == 'false') as Boolean
+		} as Function<WebDriver, Boolean>)
 	}
 
 	// ---------------- API helpers (setup only, not under test here) ----------------
-	static def http(String method, String path, Map body = null, String token = null) {
-		HttpURLConnection c = (HttpURLConnection) new URL(GlobalVariable.API_URL + path).openConnection()
+	static String base() { GlobalVariable.BASE_URL as String }
+	static String str(Object v) { v as String }
+	static Map http(String method, String path, Map body = null, String token = null) {
+		HttpURLConnection c = (HttpURLConnection) new URL((GlobalVariable.API_URL as String) + path).openConnection()
 		c.setRequestMethod(method)
 		c.setRequestProperty('Content-Type', 'application/json')
 		if (token) c.setRequestProperty('Authorization', 'Bearer ' + token)
 		if (body != null) { c.setDoOutput(true); c.getOutputStream().write(JsonOutput.toJson(body).getBytes('UTF-8')) }
 		def stream = c.getResponseCode() < 400 ? c.getInputStream() : c.getErrorStream()
-		return new JsonSlurper().parse(stream, 'UTF-8')
+		return (Map) new JsonSlurper().parse(stream, 'UTF-8')
 	}
-	static String token(String email) { http('POST', '/auth/login', [email: email, password: GlobalVariable.QA_PASSWORD]).token }
+	static String token(String email) { http('POST', '/auth/login', [email: email, password: str(GlobalVariable.QA_PASSWORD)]).token as String }
 	@Keyword static int apiTotal(String path) { http('GET', path).total as int }
+	/** Waits for the "N result(s)" line, or the empty state when the API says there are no results. */
+	@Keyword static void expectResultCount(String apiPath) {
+		int n = apiTotal(apiPath)
+		if (n == 0) expectVisible(EMPTY)
+		else expectText('main', n + (n == 1 ? ' result' : ' results'))
+	}
 	@Keyword static void init() {
-		if (!GlobalVariable.S3B_ID) GlobalVariable.S3B_ID = http('POST', '/auth/login', [email: GlobalVariable.S3B_EMAIL, password: GlobalVariable.QA_PASSWORD]).user.id
+		if (!GlobalVariable.S3B_ID) GlobalVariable.S3B_ID = (http('POST', '/auth/login', [email: str(GlobalVariable.S3B_EMAIL), password: str(GlobalVariable.QA_PASSWORD)]).user as Map).id
 	}
 
 	// ---------------- auth ----------------
@@ -148,16 +157,16 @@ class SB {
 	// ---------------- module helpers ----------------
 	@Keyword static void openChat() {
 		init()
-		String t = token(GlobalVariable.S3A_EMAIL)
-		String conv = http('POST', '/conversations', [userId: GlobalVariable.S3B_ID], t).conversation.id
+		String t = token(str(GlobalVariable.S3A_EMAIL))
+		String conv = (http('POST', '/conversations', [userId: str(GlobalVariable.S3B_ID)], t).conversation as Map).id as String
 		open('/login')
 		WebUI.executeJavaScript("localStorage.setItem('sb.token', arguments[0])", [t])
 		go('/messages?c=' + conv)
 		WebUI.waitForElementVisible(css(COMPOSER), T)
 	}
 	@Keyword static void openExperienceForm() {
-		loginAs(GlobalVariable.S3A_EMAIL, '/experiences/new')
-		waiter().until({ d -> d.findElements(By.cssSelector('#c option')).size() > 1 } as com.google.common.base.Function)
+		loginAs(str(GlobalVariable.S3A_EMAIL), '/experiences/new')
+		waiter().until({ WebDriver d -> d.findElements(By.cssSelector('#c option')).size() > 1 } as Function<WebDriver, Boolean>)
 	}
 	static final Map VALID = [
 		'#t': 'Reducing scrap on line 3 with daily huddles',
@@ -171,7 +180,7 @@ class SB {
 		WebUI.selectOptionByIndex(css('#c'), 1)
 	}
 	@Keyword static void attach(String file) {
-		String dir = GlobalVariable.FIXTURES ?: (RunConfiguration.getProjectDir() + '/Data Files/fixtures')
+		String dir = str(GlobalVariable.FIXTURES) ?: (RunConfiguration.getProjectDir() + '/Data Files/fixtures')
 		WebUI.uploadFile(css('input[type="file"]'), new File(dir, file).getAbsolutePath())
 	}
 	@Keyword static void close() { WebUI.closeBrowser() }

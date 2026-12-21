@@ -1,6 +1,6 @@
 // S3 - Amr Yasser (242537) - Module 5: Chat (real-time messaging through the API Gateway's Socket.IO layer)
 // EP: valid text / empty / whitespace-only / multi-line.  BVA: body length 1, 4000, 4001.
-const { assert, BASE_URL, By, Key, css, find, fill, click, loginAs, qaData, createDriver, runTest } = require('../../helpers');
+const { TIMEOUT, assert, BASE_URL, By, Key, css, find, fill, click, loginAs, qaData, createDriver, runTest } = require('../../helpers');
 
 const QA = qaData();
 const A = QA.users.s3a.email, B = QA.users.s3b.email, PW = QA.password, C = QA.conversationId;
@@ -16,7 +16,7 @@ async function waitDelivered(driver, text) {
     if (!mine.length) return false;
     const last = mine[mine.length - 1];
     return (await last.getText()).includes(text) && (await last.getAttribute('data-pending')) === 'false';
-  }, 10000, `Message "${text.slice(0, 30)}" was not delivered`);
+  }, TIMEOUT, `Message "${text.slice(0, 30)}" was not delivered`);
 }
 const stamp = () => `QA ${Date.now()}`;
 
@@ -86,7 +86,7 @@ const stamp = () => `QA ${Date.now()}`;
     const box = await openChat(driver);
     await fill(driver, BOX, 'X'.repeat(4001));
     await click(driver, SEND);
-    await driver.wait(async () => (await driver.findElements(By.xpath("//*[@data-testid='message']//p[normalize-space()='Not sent']"))).length > 0, 12000);
+    await driver.wait(async () => (await driver.findElements(By.xpath("//*[@data-testid='message']//p[normalize-space()='Not sent']"))).length > 0, TIMEOUT);
     const max = await box.getAttribute('maxlength');
     const page = await driver.findElement(css('body')).getAttribute('textContent');
     assert.ok(max === '4000' || /4000/.test(page), 'Expected the 4000-character limit to be enforced or explained; UI only shows "Not sent"');
@@ -103,7 +103,7 @@ const stamp = () => `QA ${Date.now()}`;
         const theirs = await other.findElements(css('[data-testid="message"][data-mine="false"]'));
         for (const m of theirs.slice(-3)) if ((await m.getText()).includes(text)) return true;
         return false;
-      }, 10000, 'Receiver did not get the message in real time');
+      }, TIMEOUT, 'Receiver did not get the message in real time');
     } finally { await other.quit(); }
   });
 })();

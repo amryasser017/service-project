@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
+const WEB = process.env.BASE_URL ?? 'http://localhost:3000';
 export const QA_PASSWORD = 'QaPass2026!';
 const ADMIN = { email: 'admin@skillbridge.dev', password: process.env.SEED_PASSWORD ?? 'SkillBridge2026!' };
 
@@ -60,7 +61,18 @@ export async function setup() {
   const a = await call('POST', '/auth/login', { email: ACCOUNTS.s3a.email, password: QA_PASSWORD });
   const conv = await call('POST', '/conversations', { userId: out.users.s3b.id }, a.token);
   out.conversationId = conv.conversation.id;
+  await warmUp(out);
   return out;
+}
+
+// In development mode (npm run dev) Next.js compiles each page the first time it is opened, which can take
+// several seconds. Opening every page used by the UI suites once here keeps the first test of each page fast.
+async function warmUp(out) {
+  const pages = ['/', '/login', '/register', '/onboarding', '/dashboard', '/profile', '/settings', '/skills', '/people',
+    `/people/${out.users.s3b.id}`, '/messages', `/messages?c=${out.conversationId}`, '/experiences', '/experiences/new'];
+  for (const p of pages) {
+    try { await fetch(WEB + p, { signal: AbortSignal.timeout(120_000) }); } catch { /* web client not running yet: tests will still work, only slower */ }
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

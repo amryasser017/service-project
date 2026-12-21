@@ -8,7 +8,7 @@ const chrome = require('selenium-webdriver/chrome');
 
 const BASE_URL = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
 const API_URL = (process.env.API_URL || 'http://localhost:4000').replace(/\/$/, '');
-const TIMEOUT = 10000;
+const TIMEOUT = 20000; // generous: the dev server compiles pages on first use
 const EVIDENCE = process.env.EVIDENCE_DIR || path.join(__dirname, '..', 'evidence', 'selenium');
 const RESULTS = path.join(EVIDENCE, 'results.jsonl');
 fs.mkdirSync(EVIDENCE, { recursive: true });

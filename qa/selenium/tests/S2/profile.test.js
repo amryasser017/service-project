@@ -1,6 +1,6 @@
 // S2 - Shady Hany (245331) - Module 3: User Profile (edit profile, display name, password)
 // EP: valid/invalid field classes, enum career stage.  BVA: headline 120/121, years 0..70, languages max 8 items, name min 2.
-const { assert, BASE_URL, By, Select, css, find, type, fill, click, waitToast, loginAs, qaData, api, apiLogin, runTest } = require('../../helpers');
+const { TIMEOUT, assert, BASE_URL, By, Select, css, find, type, fill, click, waitToast, loginAs, qaData, api, apiLogin, runTest } = require('../../helpers');
 
 const QA = qaData();
 const S2 = QA.users.s2.email;
@@ -22,7 +22,7 @@ const chips = id => By.xpath(`//input[@id='${id}']/parent::div/span`);
     await waitToast(driver, 'success', 'Profile saved');
     await driver.navigate().refresh();
     const h = await find(driver, css('#h'));
-    await driver.wait(async () => (await h.getAttribute('value')) === 'QA engineer who loves clean APIs', 10000);
+    await driver.wait(async () => (await h.getAttribute('value')) === 'QA engineer who loves clean APIs', TIMEOUT);
   });
 
   await runTest('S2-SEL-02', 'Headline of exactly 120 characters (max) is saved', async driver => {
@@ -72,7 +72,7 @@ const chips = id => By.xpath(`//input[@id='${id}']/parent::div/span`);
     await openProfile(driver);
     const input = await find(driver, css('#la'));
     for (let i = 1; i <= 9; i++) await input.sendKeys(`Lang${i}`, '\n');
-    await driver.wait(async () => (await driver.findElements(chips('la'))).length === 8, 10000);
+    await driver.wait(async () => (await driver.findElements(chips('la'))).length === 8, TIMEOUT);
     assert.equal((await driver.findElements(chips('la'))).length, 8);
   });
 

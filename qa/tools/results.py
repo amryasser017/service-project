@@ -103,5 +103,15 @@ DEFECTS = [
          actual='Only Vary, CORS, x-request-id, Content-Type, ETag headers are returned.',
          root='No helmet-style middleware in the gateway bootstrap.',
          fix='Planned: add helmet (or equivalent headers) in the gateway main.ts.'),
+    dict(id='DEF-006', title='Domain events are lost when Redis runs on a non-default port (no profile, no welcome credits)',
+         module='All services (service-kit event bus)', owner='S3', reporter='Amr Yasser', found_by='Environment setup on Windows (seed + setup/accounts.mjs)',
+         severity='High', priority='High', status='Closed', resolution='Fixed', build_found='1.0.1-rc', build_fixed='1.0.1',
+         assigned_to='Backend (service-kit)', est='1 h', act_time='0.5 h',
+         description='With REDIS_PORT=6380 in every .env file, new members got no profile and no starter credits: the seed failed with "Not enough credits" and opening a chat failed with 404 "User not found".',
+         steps=['Run Redis on port 6380 only and set REDIS_PORT=6380 in every app .env file.', 'Start SkillBridge (npm run dev) and register a new account.', 'GET /profiles/me and GET /wallet with the new token.'],
+         url='http://localhost:4000/auth/register', expected='Profile created and wallet balance 3 within a second of registration.',
+         actual='No profile (404) and no wallet credits: the user.registered event never reached profile-service and wallet-service.',
+         root='EventBusModule.forRoot() and the gateway ClientsModule read REDIS_PORT while the modules were imported, before bootstrap loaded .env. Publishers used the default 6379, subscribers the .env port 6380.',
+         fix='service-kit now loads .env at import time, so every setting is read after .env is applied. Verified by registering a user with Redis only on 6380 (profile + 3 credits) and by a full seed.'),
 ]
 DEFECT_OF = {'S3-API-04': 'DEF-001', 'S3-SEL-09': 'DEF-002', 'S3-SEL-08': 'DEF-003', 'S1-SEL-19': 'DEF-004'}

@@ -1,6 +1,6 @@
 // S2 - Shady Hany (245331) - Module 4: Search (skills and people, with filters)
 // EP: matching / non-matching / special-character queries, filter classes.  BVA: 1-character query, page boundary.
-const { assert, BASE_URL, By, Select, css, find, type, click, waitText, count, api, runTest } = require('../../helpers');
+const { TIMEOUT, assert, BASE_URL, By, Select, css, find, type, click, waitText, count, api, runTest } = require('../../helpers');
 
 const SEARCH = 'input[type="search"]';
 const CARD = '[data-testid="skill-card"]';
@@ -70,14 +70,14 @@ async function waitResults(driver, n) {
   await runTest('S2-SEL-18', 'People search by name finds the person', async driver => {
     await driver.get(`${BASE_URL}/people`);
     await type(driver, SEARCH, 'laila');
-    await driver.wait(async () => { const c = await driver.findElements(css(PERSON)); return c.length === 1 && /Laila/.test(await c[0].getText()); }, 10000);
+    await driver.wait(async () => { const c = await driver.findElements(css(PERSON)); return c.length === 1 && /Laila/.test(await c[0].getText()); }, TIMEOUT);
   });
 
   await runTest('S2-SEL-19', 'People filter "Retired professional" lists only retired people', async driver => {
     const expected = (await api('GET', '/people?careerStage=retired')).body.total;
     await driver.get(`${BASE_URL}/people`);
     await click(driver, By.xpath("//button[normalize-space()='Retired professional']"));
-    await driver.wait(async () => (await driver.findElements(css(PERSON))).length === expected, 10000);
+    await driver.wait(async () => (await driver.findElements(css(PERSON))).length === expected, TIMEOUT);
     const texts = await Promise.all((await driver.findElements(css(PERSON))).map(c => c.getText()));
     assert.ok(texts.every(t => t.includes('Retired professional')));
   });

@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "68828a2c-7c83-4e82-92a7-4a7ae37874b9",
+    "_postman_id": "d82b331b-90bd-48d4-970b-d4bf3fc27a7a",
     "name": "SkillBridge CS442 - API Tests",
     "description": "CS442 Software Construction Quality final project.\nOne folder per student and module. IDs match the Excel workbook and the Jest tests.\nRun: newman run SkillBridge_CS442.postman_collection.json -e SkillBridge_local.postman_environment.json --working-dir ..",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"

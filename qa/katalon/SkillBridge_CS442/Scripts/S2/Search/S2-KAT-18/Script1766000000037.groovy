@@ -10,7 +10,7 @@ try {
 	SB.open('/skills')
 	SB.type(SB.SEARCH, 'python')
 	SB.click('button[aria-label="Clear search"]')
-	SB.expectText('main', SB.apiTotal('/skills') + ' results')
+	SB.expectResultCount('/skills')
 } finally {
 	SB.close()
 }

@@ -10,7 +10,7 @@ try {
 	SB.open('/skills')
 	SB.type(SB.SEARCH, 'python')
 	SB.select('select[aria-label="Level"]', 'beginner')
-	SB.expectText('main', SB.apiTotal('/skills?q=python&level=beginner') + ' result')
+	SB.expectResultCount('/skills?q=python&level=beginner')
 } finally {
 	SB.close()
 }

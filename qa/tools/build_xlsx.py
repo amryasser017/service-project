@@ -24,7 +24,7 @@ def outcome(c):
     d = DEFECT_OF.get(i, '')
     if tool == 'KAT':
         return ('Not executed yet - run the suite in Katalon Studio and record the result here.', 'Not Run', '',
-                'Script ready in 04_Katalon (same scenario logic as the Selenium suite). Katalon Studio could not be run in our CI container.')
+                'Script in 04_Katalon. Pre-validated: executed on Chrome with a Katalon-API shim (04_Katalon/script-validation) and passed; record the Katalon Studio result here after running the suite.')
     if tool == 'SEL':
         r1, r2 = R['cycle1']['SEL'].get(i), R['cycle2']['SEL'].get(i)
         r = r2 or r1
@@ -251,7 +251,7 @@ def build_status(tpl_dir, out):
     ws['B18'] = 'Pass percentage of executed test cases'
     ws['B22'] = 'Notes'; ws['B22'].font = Font(bold=True)
     ws['B23'] = (f"Selenium and API (Jest + Postman) cases executed twice: cycle 1 on build 1.0.0 found DEF-001 and DEF-003 (fixed) plus DEF-002/DEF-004; "
-                 f"cycle 2 on build 1.0.1 = retest + full regression. {k['notrun']} Katalon cases are scripted but not yet executed. Bonus security testing found DEF-005.")
+                 f"DEF-006 (events lost with a custom Redis port) was found while installing on Windows and fixed in 1.0.1; cycle 2 on build 1.0.1 = retest + full regression. {k['notrun']} Katalon cases are scripted, pre-validated on Chrome, and pending execution in Katalon Studio. Bonus security testing found DEF-005.")
     ws['B23'].alignment = WRAP
     wb.save(out)
 

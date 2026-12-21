@@ -3,7 +3,7 @@
    <description>S3-KAT-14 | Owner: S3 Amr Yasser | EP valid (file type)
 Attach a PDF document
 Data: fixtures/checklist.pdf
-Expected: Attachment row &#x27;checklist.pdf&#x27; of kind &#x27;document&#x27;</description>
+Expected: Attachment row &#x27;checklist.pdf&#x27; shown as kind &#x27;Document&#x27;</description>
    <name>S3-KAT-14</name>
    <tag>S3,Content_Management,EP valid (file type)</tag>
    <comment></comment>
