@@ -3,7 +3,7 @@
 // Env: API_URL (default http://localhost:4000), SEED_PASSWORD for the admin seed account.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
 export const QA_PASSWORD = 'QaPass2026!';
@@ -63,7 +63,7 @@ export async function setup() {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const out = await setup();
   const file = join(dirname(fileURLToPath(import.meta.url)), 'qa-data.json');
   mkdirSync(dirname(file), { recursive: true });
