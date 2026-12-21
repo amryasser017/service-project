@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Actor } from '@skillbridge/contracts';
 import { badRequest, DatabaseService, forbidden, newId, notFound, nowIso, parse, PUBLIC, z } from '@skillbridge/service-kit';
+import { OpenInput } from './dto/open-conversation.dto.js';
+import { SendInput } from './dto/send-message.dto.js';
+import { PollInput } from './dto/poll-messages.dto.js';
 
 interface Conversation {
   id: string; key: string; kind: 'direct' | 'exchange' | 'mentorship'; participantIds: string[];
@@ -12,16 +15,6 @@ const LONG_POLL_MAX_MS = 25_000;
 const LONG_POLL_INTERVAL_MS = 800;
 
 interface Message { id: string; conversationId: string; senderId: string; body: string; clientId?: string; createdAt: string }
-
-const OpenInput = z.object({
-  userId: z.string().min(1),
-  context: z.object({ type: z.enum(['exchange', 'mentorship']), id: z.string().min(1), title: z.string().trim().max(120) }).optional(),
-});
-const SendInput = z.object({
-  conversationId: z.string().min(1),
-  body: z.string().trim().min(1, 'Message cannot be empty').max(4000),
-  clientId: z.string().max(64).optional(),
-});
 
 @Injectable()
 export class MessagingService {
@@ -103,10 +96,11 @@ export class MessagingService {
    * immediately sends the next poll with the returned cursor, so new messages appear within
    * about a second without reloading, using only plain HTTP requests (works on Vercel).
    */
-  async poll(actor: Actor, input: Record<string, unknown>) {
-    const c = await this.member(actor, String(input.id));
-    const after = typeof input.after === 'string' && input.after ? input.after : nowIso();
-    const waitMs = Math.min(Math.max(Number(input.waitMs ?? LONG_POLL_MAX_MS) || 0, 0), LONG_POLL_MAX_MS);
+  async poll(actor: Actor, input: unknown) {
+    const d = parse(PollInput, input);
+    const c = await this.member(actor, d.id);
+    const after = d.after ?? nowIso();
+    const waitMs = d.waitMs ?? LONG_POLL_MAX_MS;
     const deadline = Date.now() + waitMs;
     for (;;) {
       const items = await this.msgs.find({ conversationId: c.id, createdAt: { $gt: after } }, PUBLIC).sort({ createdAt: 1 }).limit(100).toArray();

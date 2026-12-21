@@ -1,13 +1,17 @@
-import { Controller } from '@nestjs/common';
+import { Controller, UseGuards, UseInterceptors } from '@nestjs/common';
 import { EventPattern, GrpcMethod, MessagePattern, Payload, RpcException } from '@nestjs/microservices';
 import { status } from '@grpc/grpc-js';
 import { EVENTS, WALLET, type Actor, type UserRegisteredEvent } from '@skillbridge/contracts';
-import { requireActor, requireAdmin } from '@skillbridge/service-kit';
+import { ActorGuard, LoggingInterceptor, ZodValidationPipe, requireActor, requireAdmin } from '@skillbridge/service-kit';
+import { AdjustBalanceDto } from './dto/adjust-balance.dto.js';
+import { HoldCreditsDto } from './dto/hold-credits.dto.js';
+import { SettleHoldDto } from './dto/settle-hold.dto.js';
 import { WalletService } from './wallet.service.js';
 
 type WithActor<T = object> = T & { actor?: Actor };
 
 @Controller()
+@UseInterceptors(LoggingInterceptor)
 export class WalletController {
   constructor(private readonly wallet: WalletService) {}
 
@@ -15,6 +19,7 @@ export class WalletController {
   health() { return { service: 'wallet-service', transport: 'tcp+grpc+redis', status: 'ok' }; }
 
   @MessagePattern(WALLET.get)
+  @UseGuards(ActorGuard)
   get(@Payload() p: WithActor<{ userId?: string }>) {
     const actor = requireActor(p.actor);
     const userId = p.userId && actor.role === 'admin' ? p.userId : actor.id;
@@ -22,27 +27,30 @@ export class WalletController {
   }
 
   @MessagePattern(WALLET.transactions)
+  @UseGuards(ActorGuard)
   transactions(@Payload() p: WithActor<{ page?: number; pageSize?: number }>) {
     return this.wallet.transactions(requireActor(p.actor).id, p);
   }
 
   /** Internal: called by exchange-service when a learner books a credit session. */
   @MessagePattern(WALLET.hold)
-  hold(@Payload() p: unknown) { return this.wallet.hold(p); }
+  hold(@Payload(new ZodValidationPipe(HoldCreditsDto)) dto: HoldCreditsDto) { return this.wallet.hold(dto); }
 
   @MessagePattern(WALLET.capture)
-  capture(@Payload() p: unknown) { return this.wallet.capture(p); }
+  capture(@Payload(new ZodValidationPipe(SettleHoldDto)) dto: SettleHoldDto) { return this.wallet.capture(dto); }
 
   @MessagePattern(WALLET.release)
-  release(@Payload() p: unknown) { return this.wallet.release(p); }
+  release(@Payload(new ZodValidationPipe(SettleHoldDto)) dto: SettleHoldDto) { return this.wallet.release(dto); }
 
   @MessagePattern(WALLET.adjust)
-  adjust(@Payload() p: WithActor) {
-    requireAdmin(p.actor);
-    return this.wallet.adjust(p, p.actor!.id);
+  @UseGuards(ActorGuard)
+  adjust(@Payload(new ZodValidationPipe(AdjustBalanceDto)) dto: AdjustBalanceDto) {
+    requireAdmin(dto.actor);
+    return this.wallet.adjust(dto, dto.actor!.id);
   }
 
   @MessagePattern(WALLET.ledger)
+  @UseGuards(ActorGuard)
   ledger(@Payload() p: WithActor<{ page?: number; pageSize?: number; type?: string }>) {
     requireAdmin(p.actor);
     return this.wallet.ledger(p);

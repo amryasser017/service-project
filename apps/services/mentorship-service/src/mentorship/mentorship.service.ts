@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { CLIENTS, EVENTS, PROFILE, type Actor } from '@skillbridge/contracts';
 import { badRequest, conflict, DatabaseService, EventBus, forbidden, newId, notFound, nowIso, parse, PUBLIC, rpc, z } from '@skillbridge/service-kit';
+import { RequestInput } from './dto/request-mentorship.dto.js';
+import { ScheduleInput } from './dto/schedule-session.dto.js';
 
 type Direction = 'traditional' | 'reverse';
 interface Mentorship {
@@ -15,20 +17,6 @@ interface Session {
   feedback: { fromId: string; role: 'mentor' | 'mentee'; rating: number; comment: string; createdAt: string }[];
   createdBy: string; createdAt: string;
 }
-
-const RequestInput = z.object({
-  mentorId: z.string().min(1),
-  direction: z.enum(['traditional', 'reverse']),
-  topic: z.string().trim().min(3).max(120),
-  goals: z.string().trim().min(20, 'Describe your goals (20+ characters)').max(1500),
-  message: z.string().trim().min(10).max(1000),
-});
-const ScheduleInput = z.object({
-  id: z.string(), scheduledAt: z.string().datetime({ offset: true }),
-  durationMinutes: z.number().int().refine(n => [30, 45, 60, 90].includes(n), 'Choose 30, 45, 60 or 90 minutes'),
-  agenda: z.string().trim().min(5).max(1000),
-  meetingLink: z.string().trim().max(300).refine(v => !v || /^https:\/\//.test(v), 'Use an https:// meeting link').default(''),
-});
 
 @Injectable()
 export class MentorshipService {

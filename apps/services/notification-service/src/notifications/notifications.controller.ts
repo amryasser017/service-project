@@ -1,8 +1,9 @@
-import { Controller } from '@nestjs/common';
+import { Controller, UseGuards, UseInterceptors } from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
 import { EVENTS, NOTIFICATION, type Actor } from '@skillbridge/contracts';
-import { requireActor } from '@skillbridge/service-kit';
+import { ActorGuard, LoggingInterceptor, ZodValidationPipe, requireActor } from '@skillbridge/service-kit';
 import { NotificationsService, type Draft } from './notifications.service.js';
+import { ListNotificationsDto } from './dto/list-notifications.dto.js';
 
 type P = Record<string, unknown> & { actor?: Actor };
 type E = Record<string, any>;
@@ -12,14 +13,15 @@ type E = Record<string, any>;
  * They only announce what happened; this service decides who should hear about it.
  */
 @Controller()
+@UseInterceptors(LoggingInterceptor)
 export class NotificationsController {
   constructor(private readonly n: NotificationsService) {}
 
   @MessagePattern(NOTIFICATION.health) health() { return { service: 'notification-service', transport: 'tcp+redis', status: 'ok' }; }
-  @MessagePattern(NOTIFICATION.list) list(@Payload() p: P) { return this.n.list(requireActor(p.actor), p); }
-  @MessagePattern(NOTIFICATION.read) read(@Payload() p: P) { return this.n.read(requireActor(p.actor), String(p.id)); }
-  @MessagePattern(NOTIFICATION.readAll) readAll(@Payload() p: P) { return this.n.readAll(requireActor(p.actor)); }
-  @MessagePattern(NOTIFICATION.unread) unread(@Payload() p: P) { return this.n.unread(requireActor(p.actor)); }
+  @MessagePattern(NOTIFICATION.list) @UseGuards(ActorGuard) list(@Payload(new ZodValidationPipe(ListNotificationsDto)) dto: ListNotificationsDto) { return this.n.list(requireActor(dto.actor), dto); }
+  @MessagePattern(NOTIFICATION.read) @UseGuards(ActorGuard) read(@Payload() p: P) { return this.n.read(requireActor(p.actor), String(p.id)); }
+  @MessagePattern(NOTIFICATION.readAll) @UseGuards(ActorGuard) readAll(@Payload() p: P) { return this.n.readAll(requireActor(p.actor)); }
+  @MessagePattern(NOTIFICATION.unread) @UseGuards(ActorGuard) unread(@Payload() p: P) { return this.n.unread(requireActor(p.actor)); }
 
   private one(userId: string | undefined, d: Draft) { return userId ? this.n.create(userId, d) : undefined; }
   private many(ids: string[] | undefined, d: Draft) { return Promise.all((ids ?? []).map(id => this.n.create(id, d))); }

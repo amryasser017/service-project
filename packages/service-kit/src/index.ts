@@ -10,3 +10,4 @@ export * from './jwt.js';
 export * from './http-actor.js';
 export * from './health.js';
 export * from './http-transport.js';
+export * from './building-blocks.js';

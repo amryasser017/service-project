@@ -4,6 +4,11 @@ import { CLIENTS, EVENTS, PROFILE, WALLET, type Actor } from '@skillbridge/contr
 import {
   badRequest, conflict, DatabaseService, EventBus, forbidden, newId, notFound, nowIso, parse, PUBLIC, rpc, z,
 } from '@skillbridge/service-kit';
+import { CreateInput } from './dto/create-exchange.dto.js';
+import { RespondInput } from './dto/respond-exchange.dto.js';
+import { CancelInput } from './dto/cancel-exchange.dto.js';
+import { DisputeInput } from './dto/dispute-exchange.dto.js';
+import { ReviewInput } from './dto/review-exchange.dto.js';
 
 type Status = 'pending' | 'accepted' | 'declined' | 'cancelled' | 'completed' | 'disputed' | 'resolved';
 interface SkillRef { id: string; name: string; category?: string }
@@ -22,17 +27,6 @@ interface Exchange {
   createdAt: string; updatedAt: string;
 }
 interface RemoteProfile { userId: string; name: string; skillsOffered: SkillRef[] & { id: string; name: string; category: string; format: string }[] }
-
-const CreateInput = z.object({
-  providerId: z.string().min(1),
-  skillId: z.string().min(1),
-  type: z.enum(['credit', 'direct']),
-  returnSkillId: z.string().optional(),
-  durationMinutes: z.number().int().refine(n => [30, 60, 90, 120].includes(n), 'Choose 30, 60, 90 or 120 minutes'),
-  scheduledAt: z.string().datetime({ offset: true }).optional(),
-  format: z.enum(['online', 'in_person', 'hybrid', 'async']).default('online'),
-  message: z.string().trim().min(10, 'Introduce yourself and what you hope to learn (10+ characters)').max(1000),
-});
 
 /** 1 credit per started hour of teaching. Simple, predictable, explained in the UI. */
 export const creditsFor = (minutes: number) => Math.max(1, Math.round(minutes / 60));
@@ -131,10 +125,8 @@ export class ExchangeService {
     return { items };
   }
 
-  async respond(actor: Actor, input: Record<string, unknown>) {
-    const { id, accept, scheduledAt, note } = parse(z.object({
-      id: z.string(), accept: z.boolean(), scheduledAt: z.string().datetime({ offset: true }).optional(), note: z.string().max(500).optional(),
-    }), input);
+  async respond(actor: Actor, input: unknown) {
+    const { id, accept, scheduledAt, note } = parse(RespondInput, input);
     const ex = await this.load(id);
     if (ex.providerId !== actor.id) throw forbidden('Only the member who was asked can respond');
     if (ex.status !== 'pending') throw conflict(`This request is already ${ex.status}`);
@@ -152,8 +144,8 @@ export class ExchangeService {
     return r;
   }
 
-  async cancel(actor: Actor, input: Record<string, unknown>) {
-    const { id, reason } = parse(z.object({ id: z.string(), reason: z.string().trim().max(300).optional() }), input);
+  async cancel(actor: Actor, input: unknown) {
+    const { id, reason } = parse(CancelInput, input);
     const ex = await this.getVisible(actor, id);
     if (!['pending', 'accepted'].includes(ex.status)) throw conflict(`A ${ex.status} exchange cannot be cancelled`);
     if (Object.keys(ex.confirmations).length) throw conflict('Completion was already confirmed; open a dispute instead');
@@ -198,8 +190,8 @@ export class ExchangeService {
     return final;
   }
 
-  async dispute(actor: Actor, input: Record<string, unknown>) {
-    const { id, reason } = parse(z.object({ id: z.string(), reason: z.string().trim().min(15, 'Describe what went wrong (15+ characters)').max(1000) }), input);
+  async dispute(actor: Actor, input: unknown) {
+    const { id, reason } = parse(DisputeInput, input);
     const ex = await this.getVisible(actor, id);
     if (ex.status !== 'accepted') throw conflict('Only accepted sessions can be disputed');
     const r = await this.col.findOneAndUpdate({ id, status: 'accepted' }, {
@@ -230,8 +222,8 @@ export class ExchangeService {
     return r;
   }
 
-  async review(actor: Actor, input: Record<string, unknown>) {
-    const { id, rating, comment } = parse(z.object({ id: z.string(), rating: z.number().int().min(1).max(5), comment: z.string().trim().max(600).default('') }), input);
+  async review(actor: Actor, input: unknown) {
+    const { id, rating, comment } = parse(ReviewInput, input);
     const ex = await this.getVisible(actor, id);
     if (ex.status !== 'completed' && !(ex.status === 'resolved' && ex.dispute?.outcome === 'pay_teacher')) throw conflict('You can review a session once it is completed');
     if (ex.reviews.some(r => r.fromId === actor.id)) throw conflict('You already reviewed this session');

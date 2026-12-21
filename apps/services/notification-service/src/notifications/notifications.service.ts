@@ -1,4 +1,5 @@
 import type { MessageEvent } from '@nestjs/common';
+import type { ListNotificationsDto } from './dto/list-notifications.dto.js';
 import { concatMap, filter, interval, startWith, takeUntil, timer, type Observable } from 'rxjs';
 import { Injectable } from '@nestjs/common';
 import { EVENTS, type Actor } from '@skillbridge/contracts';
@@ -25,14 +26,14 @@ export class NotificationsService {
       throw e;
     }
     const { createdAtDate: _d, dedupeKey: _k, ...pub } = n;
-    // The API Gateway listens for this event and pushes it to the user's open tabs (Socket.IO).
+    // Other services may react to this event; open browser tabs receive it through the SSE stream.
     this.events.publish(EVENTS.notificationCreated, { userId, notification: pub });
   }
 
-  async list(actor: Actor, q: Record<string, unknown>) {
+  async list(actor: Actor, q: ListNotificationsDto) {
     const filter: Record<string, unknown> = { userId: actor.id };
-    if (q.unread === true || q.unread === 'true') filter.read = false;
-    const items = await this.col.find(filter, { projection: { _id: 0, createdAtDate: 0, dedupeKey: 0 } }).sort({ createdAt: -1 }).limit(Math.min(100, Number(q.limit) || 40)).toArray();
+    if (q.unread) filter.read = false;
+    const items = await this.col.find(filter, { projection: { _id: 0, createdAtDate: 0, dedupeKey: 0 } }).sort({ createdAt: -1 }).limit(q.limit).toArray();
     const unread = await this.col.countDocuments({ userId: actor.id, read: false });
     return { items, unread };
   }
@@ -46,7 +47,7 @@ export class NotificationsService {
    * Last-Event-ID, which becomes the new starting point, so nothing is missed.
    */
   stream(actor: Actor, since?: string): Observable<MessageEvent> {
-    let cursor = since && !Number.isNaN(Date.parse(since)) ? since : new Date().toISOString();
+    let cursor = since ?? new Date().toISOString();
     let lastUnread = -1;
     return interval(STREAM_INTERVAL_MS).pipe(
       startWith(0),

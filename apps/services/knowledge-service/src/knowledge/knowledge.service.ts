@@ -4,7 +4,11 @@ import {
   badRequest, conflict, DatabaseService, escapeRegex, EventBus, forbidden, newId, notFound, nowIso, parse, PUBLIC, z,
 } from '@skillbridge/service-kit';
 import type { Filter, Sort } from 'mongodb';
-import { ExperienceInput, ProblemInput, ReportInput, ResponseInput, type Experience, type Problem, type Report, type Response, type Visibility } from './model.js';
+import { type Experience, type Problem, type Report, type Response, type Visibility } from './model.js';
+import { ExperienceInput } from './dto/create-experience.dto.js';
+import { ProblemInput } from './dto/create-problem.dto.js';
+import { ReportInput } from './dto/create-report.dto.js';
+import { ResponseInput } from './dto/create-response.dto.js';
 
 const paging = (q: Record<string, string>, max = 30) => {
   const page = Math.max(1, Number(q.page) || 1);

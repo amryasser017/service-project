@@ -6,6 +6,10 @@ import { z } from 'zod';
 import { BudgetService } from './budget.service.js';
 import { ClaudeClient } from './claude.client.js';
 import { firstSentence, guessCategory, keywords, LEARNING_GRAPH, structure } from './offline.js';
+import { ExperienceIn } from './dto/experience-assist.dto.js';
+import { ProblemIn } from './dto/problem-assist.dto.js';
+import { LearningIn } from './dto/learning-path.dto.js';
+import { MatchIn } from './dto/match-explain.dto.js';
 
 type Source = 'ai' | 'cache' | 'offline';
 const CATEGORIES = ['Programming & Software', 'Data & AI', 'Design & Creative', 'Business & Entrepreneurship', 'Engineering & Manufacturing', 'Marketing & Communication', 'Career & Leadership', 'Finance & Accounting', 'Languages', 'Health & Wellbeing', 'Crafts & Trades', 'Music & Arts'] as const;
@@ -26,14 +30,6 @@ const LearningOut = z.object({
 const MatchOut = z.object({ summary: z.string(), sessionIdeas: z.array(z.string()) });
 
 // ---- Inputs (validated before any call: no money is spent on junk) ----
-const ExperienceIn = kz.object({ text: kz.string().trim().min(80, 'Write at least a few sentences first (80+ characters)').max(6000), title: kz.string().trim().max(140).optional(), field: kz.string().trim().max(60).optional() });
-const ProblemIn = kz.object({ title: kz.string().trim().min(5).max(140), description: kz.string().trim().min(40, 'Describe the problem a little more (40+ characters)').max(4000), field: kz.string().trim().max(60).optional() });
-const LearningIn = kz.object({ goal: kz.string().trim().min(5).max(200), interests: kz.array(kz.string().trim().max(40)).max(10).default([]), currentSkills: kz.array(kz.string().trim().max(60)).max(15).default([]) });
-const MatchIn = kz.object({
-  me: kz.object({ name: kz.string().max(60), offered: kz.array(kz.string().max(60)).max(15), wanted: kz.array(kz.string().max(60)).max(15) }),
-  them: kz.object({ name: kz.string().max(60), offered: kz.array(kz.string().max(60)).max(15), wanted: kz.array(kz.string().max(60)).max(15), headline: kz.string().max(120).default('') }),
-});
-
 const SYSTEM = 'You help members of SkillBridge, a community platform for skill exchange, mentorship and preserving professional experience. ' +
   'Be concise, practical and respectful. Never invent facts the member did not give you. Write in the same language as the member.';
 

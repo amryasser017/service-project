@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { EVENTS, type Actor } from '@skillbridge/contracts';
 import { badRequest, conflict, DatabaseService, escapeRegex, EventBus, forbidden, newId, notFound, nowIso, parse, PUBLIC, slugify, z } from '@skillbridge/service-kit';
 import type { Filter, Sort } from 'mongodb';
+import { COLORS, GroupInput } from './dto/create-community.dto.js';
+import { PostInput } from './dto/create-post.dto.js';
 
 interface Member { userId: string; role: 'owner' | 'moderator' | 'member'; joinedAt: string }
 interface Group {
@@ -15,20 +17,6 @@ interface Post {
   title: string; body: string; link?: string; eventAt?: string; attendees: string[]; replies: Reply[];
   replyCount: number; pinned: boolean; createdAt: string; updatedAt: string;
 }
-
-const COLORS = ['teal', 'amber', 'indigo', 'rose', 'emerald', 'sky', 'violet', 'orange'] as const;
-const GroupInput = z.object({
-  name: z.string().trim().min(4).max(60), tagline: z.string().trim().min(8).max(120),
-  description: z.string().trim().min(30, 'Describe the community (30+ characters)').max(2000),
-  category: z.string().trim().min(2).max(60), color: z.enum(COLORS).default('teal'),
-  icon: z.string().trim().max(30).default('users'), guidelines: z.string().trim().max(2000).default(''),
-});
-const PostInput = z.object({
-  id: z.string(), kind: z.enum(['discussion', 'resource', 'session', 'project']).default('discussion'),
-  title: z.string().trim().min(5).max(140), body: z.string().trim().min(10).max(6000),
-  link: z.string().trim().max(400).refine(v => !v || /^https?:\/\//.test(v), 'Links must start with http:// or https://').optional(),
-  eventAt: z.string().datetime({ offset: true }).optional(),
-});
 
 const publicGroup = (g: Group, actor?: Actor) => {
   const { members, ...rest } = g;

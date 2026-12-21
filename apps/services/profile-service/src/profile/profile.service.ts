@@ -4,10 +4,12 @@ import {
   badRequest, conflict, DatabaseService, escapeRegex, newId, notFound, nowIso, parse, PUBLIC, slugify, z,
 } from '@skillbridge/service-kit';
 import type { Filter } from 'mongodb';
+import { FORMATS, LEVELS, STAGES, tagList } from './dto/common.js';
+import { ProfileUpdate } from './dto/update-profile.dto.js';
+import { OfferedInput } from './dto/offered-skill.dto.js';
+import { WantedInput } from './dto/wanted-skill.dto.js';
+import { MentorInput } from './dto/update-mentor.dto.js';
 
-const LEVELS = ['beginner', 'intermediate', 'advanced', 'expert'] as const;
-const FORMATS = ['online', 'in_person', 'hybrid', 'async'] as const;
-const STAGES = ['student', 'graduate', 'early_career', 'experienced', 'retired'] as const;
 
 export interface OfferedSkill {
   id: string; key: string; name: string; category: string; level: (typeof LEVELS)[number]; description: string;
@@ -28,36 +30,6 @@ export interface Profile {
   stats: { sessionsTaught: number; sessionsLearned: number }; createdAt: string; updatedAt: string;
 }
 
-const tagList = (max: number) => z.array(z.string().trim().min(1).max(40)).max(max);
-
-const ProfileUpdate = z.object({
-  name: z.string().trim().min(2).max(60).optional(),
-  headline: z.string().trim().max(120).optional(),
-  bio: z.string().trim().max(1500).optional(),
-  location: z.string().trim().max(80).optional(),
-  languages: tagList(8).optional(),
-  careerStage: z.enum(STAGES).optional(),
-  yearsExperience: z.number().int().min(0).max(70).optional(),
-  fields: tagList(8).optional(),
-  interests: tagList(15).optional(),
-});
-const OfferedInput = z.object({
-  name: z.string().trim().min(2).max(60), category: z.string().trim().min(2).max(60),
-  level: z.enum(LEVELS), description: z.string().trim().max(800).default(''),
-  teachingExperience: z.string().trim().max(300).default(''), availability: z.string().trim().max(120).default(''),
-  format: z.enum(FORMATS).default('online'), language: z.string().trim().min(2).max(30).default('English'),
-});
-const WantedInput = z.object({
-  name: z.string().trim().min(2).max(60), category: z.string().trim().min(2).max(60),
-  currentLevel: z.enum(LEVELS).default('beginner'), objective: z.string().trim().max(500).default(''),
-  format: z.enum(FORMATS).default('online'), language: z.string().trim().min(2).max(30).default('English'),
-});
-const MentorInput = z.object({
-  enabled: z.boolean(), expertise: tagList(10).default([]), topics: tagList(10).default([]),
-  availability: z.string().trim().max(120).default(''), format: z.enum(FORMATS).default('online'),
-  bio: z.string().trim().max(1000).default(''),
-  directions: z.array(z.enum(['traditional', 'reverse'])).min(1).default(['traditional']),
-});
 
 export const skillKey = (name: string) => name.toLowerCase().replace(/\s+/g, ' ').trim();
 const hueFor = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
@@ -255,7 +227,7 @@ export class ProfileService {
     return { items: items.map(i => ({ ...summary(i), mentorProfile: i.mentor, fields: i.fields, bio: i.bio })), total, page: p, pageSize };
   }
 
-  async updateMentor(actor: Actor, input: Record<string, unknown>) {
+  async updateMentor(actor: Actor, input: { mentor?: unknown }) {
     const m = parse(MentorInput, input.mentor ?? input);
     if (m.enabled && (!m.expertise.length || m.bio.length < 20)) throw badRequest('Add at least one area of expertise and a short mentor bio (20+ characters)');
     const current = await this.me(actor);

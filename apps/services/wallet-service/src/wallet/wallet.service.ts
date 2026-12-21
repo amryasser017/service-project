@@ -3,6 +3,9 @@ import { EVENTS } from '@skillbridge/contracts';
 import {
   badRequest, conflict, DatabaseService, EventBus, newId, notFound, nowIso, parse, PUBLIC, z,
 } from '@skillbridge/service-kit';
+import { HoldInput } from './dto/hold-credits.dto.js';
+import { SettleInput } from './dto/settle-hold.dto.js';
+import { AdjustInput } from './dto/adjust-balance.dto.js';
 
 export const WELCOME_CREDITS = 3;
 export const CONTRIBUTION_CREDITS = 1;
@@ -17,16 +20,6 @@ interface Hold {
   id: string; payerId: string; payeeId: string; amount: number; status: 'held' | 'captured' | 'released';
   refType: string; refId: string; idempotencyKey: string; reason?: string; createdAt: string; settledAt?: string;
 }
-
-const HoldInput = z.object({
-  payerId: z.string().min(1), payeeId: z.string().min(1),
-  amount: z.number().int().min(1).max(20),
-  refType: z.string().min(1), refId: z.string().min(1),
-  idempotencyKey: z.string().min(8).max(120),
-  description: z.string().max(200).optional(),
-});
-const SettleInput = z.object({ holdId: z.string().min(1), reason: z.string().max(200).optional() });
-const AdjustInput = z.object({ userId: z.string().min(1), amount: z.number().int().min(-50).max(50).refine(n => n !== 0, 'amount cannot be 0'), reason: z.string().trim().min(5).max(200) });
 
 const isDuplicate = (e: unknown) => (e as { code?: number })?.code === 11000;
 
