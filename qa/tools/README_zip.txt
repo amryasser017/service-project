@@ -39,7 +39,8 @@ Katalon Studio, Postman (or newman), optionally Apache JMeter 5.6.
 1. Start SkillBridge from the repository root:
      docker run -d -p 27017:27017 mongo:7      docker run -d -p 6379:6379 redis:7
      npm install
-     QA environment only - raise the login rate limit:  PowerShell: $env:RATE_LIMIT_AUTH_PER_MIN=300
+     QA environment only - raise the login rate limit: in apps/api-gateway/.env set  RATE_LIMIT_AUTH_PER_MIN=300
+     (a PowerShell $env: variable does NOT reach the gateway: turbo filters undeclared environment variables)
      npm run dev            (web http://localhost:3000, API Gateway http://localhost:4000)
      node scripts/seed.mjs  (demo data; password of seed users: SkillBridge2026!)
 2. QA data (every cycle):   node setup/accounts.mjs      (QA accounts use password QaPass2026!)
