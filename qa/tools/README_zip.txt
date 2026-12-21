@@ -18,7 +18,8 @@ Folder contents
 02_Test_Cases     SkillBridge_CS442_Test_Cases.xlsx (Summary, one sheet per student, all cases),
                   Test-Scenario.xlsx, S1_design.docx, S2_design.docx, S3_design.docx (EP/BVA explanations).
 03_Defects        Defect-Triage.xlsx + Bug_Report_DEF-001..006.docx
-04_Katalon        Katalon Studio project SkillBridge_CS442 (Test Cases/S1..S3, one Test Suite per student+module).
+04_Katalon        Katalon Studio project SkillBridge_CS442 (Test Cases/S1..S3, one Test Suite per student+module),
+                  reports/ (Katalon Studio exports) and script-validation/ (pre-run of the scripts on Chrome).
 05_Selenium       Selenium WebDriver (JavaScript) project, tests/S1, tests/S2, tests/S3 + reports/ (logs, screenshots).
 06_API_Testing    Jest project (tests/S1..S3) + postman/ collection & environment + reports/ (Jest JSON, newman JSON/log).
 07_Bonus          Security test suite + JMeter load test (plan, HTML report) + Bonus_Report.docx.
@@ -27,7 +28,8 @@ setup             accounts.mjs - creates the QA accounts/data every suite needs 
 Results (final cycle, build 1.0.1)
 ----------------------------------
 Selenium 60 cases: 59 pass, 1 fail (DEF-002, deferred)        API 60 cases (Jest + Postman): 60 pass
-Katalon 60 cases: scripted, NOT YET EXECUTED - see step 5 below.
+Katalon 60 cases: pre-validated on Chrome (60/60 pass, 04_Katalon/script-validation); run them in Katalon Studio
+                  (step 5) and export the reports to 04_Katalon/reports.
 Defects: DEF-001 (Medium), DEF-003 (High) and DEF-006 (High) fixed in 1.0.1 and verified in cycle 2;
 DEF-002, DEF-004 deferred (Low); DEF-005 (Low, bonus security) open.
 
