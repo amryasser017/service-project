@@ -1,6 +1,6 @@
 // Generates the Postman collection + local environment from one definition list.
 // The IDs are identical to the Jest tests (Sn-API-nn).   Usage: node postman/build-collection.mjs
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -131,11 +131,16 @@ const env = {
 };
 writeFileSync(join(here, 'SkillBridge_local.postman_environment.json'), JSON.stringify(env, null, 2));
 
-// Fixtures used by the upload requests (the 8 MB + 1 byte file is generated, not committed).
+// Fixtures used by the upload requests. diagram.png / notes.txt ship in ../fixtures; if missing they are copied
+// from the Selenium fixtures (repository layout: ../../selenium, submission layout: ../../05_Selenium).
+// The 8 MB + 1 byte file is generated here (not committed).
 const fx = join(here, '..', 'fixtures');
 mkdirSync(fx, { recursive: true });
-const sel = join(here, '..', '..', 'selenium', 'fixtures');
-writeFileSync(join(fx, 'diagram.png'), readFileSync(join(sel, 'diagram.png')));
-writeFileSync(join(fx, 'notes.txt'), readFileSync(join(sel, 'notes.txt')));
+for (const f of ['diagram.png', 'notes.txt']) {
+  if (existsSync(join(fx, f))) continue;
+  const src = ['selenium', '05_Selenium'].map(d => join(here, '..', '..', d, 'fixtures', f)).find(existsSync);
+  if (!src) throw new Error(`Fixture ${f} not found: put it in ${fx}`);
+  writeFileSync(join(fx, f), readFileSync(src));
+}
 writeFileSync(join(fx, 'big-8mb.png'), Buffer.alloc(8 * 1024 * 1024 + 1, 0));
 console.log(`Collection written: ${C.length} requests in ${folders.size} folders`);
