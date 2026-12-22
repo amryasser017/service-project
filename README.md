@@ -32,35 +32,84 @@ SkillBridge lets people **teach what they know and learn what they need** withou
 
 The full technical documentation is in **[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)** (architecture, every service, API reference, events, data, security, AI cost design, testing, deployment).
 
-## Quick start (local development)
+## Run it
 
-Requirements: **Node.js 22.12+**, **MongoDB** (local or Atlas) and **Redis** (optional but needed for events).
+**Online (no setup):** https://skillbridge-1237-web.vercel.app · health of every service: https://skillbridge-1237-gateway.vercel.app/health
+
+### Run locally, step by step
+
+**Requirements:** Node.js 22.12+ and Docker Desktop (it runs MongoDB and Redis for you).
+
+**1. Get the code** — unzip the submission ZIP, or clone the repository, and open a terminal in the project folder.
+
+**2. Environment files** — the submission ZIP already contains a `.env` in every app (local development values only).
+If you cloned from GitHub instead, create them from the examples (PowerShell on Windows):
+
+```powershell
+Get-ChildItem -Recurse -Filter .env.example -Exclude node_modules | ForEach-Object { Copy-Item $_.FullName ($_.FullName -replace '\.example$','') }
+```
+
+macOS / Linux:
+
+```bash
+for f in $(find . -name .env.example -not -path "*/node_modules/*"); do cp "$f" "${f%.example}"; done
+```
+
+**3. Start MongoDB and Redis** (once; Docker Desktop must be running):
+
+```bash
+docker run -d --name sb-mongo -p 27017:27017 mongo:8
+```
+
+```bash
+docker run -d --name sb-redis -p 6379:6379 redis:7
+```
+
+Next time, start them again with `docker start sb-mongo sb-redis`.
+
+**4. Install the dependencies:**
 
 ```bash
 npm install
 ```
 
-```bash
-docker run -d -p 27017:27017 mongo:8 && docker run -d -p 6379:6379 redis:7
-```
+**5. Start everything** — the 11 services, the API Gateway (:4000) and the web app (:3000):
 
 ```bash
 npm run dev
 ```
 
-`npm run dev` starts all 13 apps with Turborepo (the 11 services, the gateway and the web app). Every app works with its defaults; copy `.env.example` to `.env` inside an app to change them (for example `MONGODB_URI` for MongoDB Atlas, or `ANTHROPIC_API_KEY` in `apps/services/ai-service`).
+Wait until the terminal shows the services as ready (about 30 s). Check http://localhost:4000/health — every service should be `up`.
 
-Then load the demo community and run the end-to-end checks:
+**6. Load the demo data** — in a second terminal, in the same folder:
 
 ```bash
 npm run seed
 ```
 
+**7. Open the app:** http://localhost:3000. Demo accounts (password `SkillBridge2026!`): `laila@skillbridge.dev` (student, reverse mentor), `ahmed@skillbridge.dev` (learner), `mahmoud@skillbridge.dev` (retired engineer, mentor), `hana@skillbridge.dev` (graduate), `omar@skillbridge.dev` (bakery owner), `admin@skillbridge.dev` (administrator).
+
+**8. (Optional) Automated checks** — 23 end-to-end checks through the gateway:
+
 ```bash
 npm run test:smoke
 ```
 
-Open **http://localhost:3000**. Demo accounts (password `SkillBridge2026!`): `mahmoud@skillbridge.dev` (retired engineer, mentor), `laila@skillbridge.dev` (student, reverse mentor), `hana@skillbridge.dev` (graduate), `omar@skillbridge.dev` (bakery owner), `admin@skillbridge.dev` (administrator).
+**Try the real-time features:** sign in as `laila@…` in one browser and as `ahmed@…` in a private window.
+Chat between them (**long polling**), request an exchange (Laila gets a live **SSE** notification), then accept it as Laila
+(Ahmed's exchange page updates by **short polling** within 4 s). Public pages for each rendering method: http://localhost:3000/explore
+
+**Troubleshooting**
+
+| Problem | Fix |
+|---|---|
+| `ECONNREFUSED 127.0.0.1:27017` | MongoDB is not running: `docker start sb-mongo` |
+| Events/notifications missing | Redis is not running on 6379: `docker start sb-redis` |
+| `port … already in use` | Another copy is running; close it, or restart the terminal |
+| Too many login attempts (429) | Raise `RATE_LIMIT_AUTH_PER_MIN` in `apps/api-gateway/.env` |
+| AI shows "offline suggestions" | Normal without a key; set `ANTHROPIC_API_KEY` in `apps/services/ai-service/.env` to enable it |
+
+To use MongoDB Atlas instead of Docker, set `MONGODB_URI` in each service's `.env`.
 
 ## Run everything with Docker
 
