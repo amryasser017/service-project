@@ -6,6 +6,15 @@ A community platform for exchanging skills, preserving professional experience, 
 
 ---
 
+| | Link |
+|---|---|
+| **Live web app (Vercel)** | https://skillbridge-1237-web.vercel.app |
+| **API Gateway health (Vercel)** | https://skillbridge-1237-gateway.vercel.app/health |
+| **GitHub repository** | https://github.com/amryasser017/service-project |
+| **Team** | Amr Yasser 242537 · Shady Hany 245331 · Ahmed Alaa 212553 |
+| **Documentation (one per member)** | [`docs/cs425/`](docs/cs425/README.md) |
+
+
 ## What it is
 
 SkillBridge lets people **teach what they know and learn what they need** without money changing hands. Members exchange skills directly or with **Skill Credits** (earned by teaching and helping, never bought), publish their **experience** as structured stories and case studies (with video, audio or documents), ask the community about **real problems**, find **mentors** in both directions (traditional and reverse mentorship), join **learning communities** and **chat in real time**.
